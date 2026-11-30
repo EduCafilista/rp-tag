@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="rptag"
-version="5.78.18"
+version="5.78.19"
 logoFile="rptag_logo.png"
 displayName="RP Tag"
 authors="RP Tag"
@@ -33,6 +33,13 @@ A tag aparece no nome acima da cabeca, no chat e na lista de jogadores (TAB).
     versionRange="[0.6.0,)"
     ordering="AFTER"
     side="CLIENT"
+
+[[dependencies.rptag]]
+    modId="curios"
+    type="optional"
+    versionRange="[9.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
 
 [[mixins]]
     config="rptag.mixins.json"

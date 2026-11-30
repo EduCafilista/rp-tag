@@ -49,7 +49,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RPTagMod {
 
     public static final String MODID = "rptag";
-    public static final String VERSION = "5.78.18";
+    public static final String VERSION = "5.78.19";
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     /** (3.76.0) SONS proprios — o da vida perdida e o ogg da lore (catbox). */
@@ -294,6 +294,8 @@ public final class RPTagMod {
         dev.rptag.king.King.init(modEventBus, modContainer);
         // (5.78.18) PEDIDO 160: VAMPIROS completo (roda V, mordida, gotas de sangue, garrafas e morcego)
         dev.rptag.vampire.Vampire.init(modEventBus);
+        // (5.78.19) PEDIDO 161: AS SETE RUNAS DO SOL (constelações, roda O, porta-runas nativo + Curios)
+        dev.rptag.relic.Relic.init(modEventBus);
         // (5.78.10) config do proprio mod: ligar/desligar a tela de morte
         modContainer.registerConfig(ModConfig.Type.CLIENT, RpConfig.SPEC, "rptag-client.toml");
         // (5.78.10) deixa no log, logo na subida, se existe mod de revive (fica facil de conferir)
