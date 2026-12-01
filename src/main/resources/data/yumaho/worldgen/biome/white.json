@@ -3,9 +3,9 @@
   "temperature": 0.5,
   "downfall": 0.0,
   "effects": {
-    "sky_color": 16775080,
-    "fog_color": 16777215,
-    "water_color": 16774328,
+    "sky_color": 16770346,
+    "fog_color": 16771962,
+    "water_color": 16770346,
     "water_fog_color": 16777215
   },
   "spawners": {

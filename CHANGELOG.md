@@ -1,6 +1,6 @@
 # Changelog
 
-## 5.78.20 — runas em 3D e compilação automática no GitHub — 2026-12-01
+## 5.78.20 — runas v3, céu amarelo do Yu-Maho e compilação automática no GitHub — 2026-12-01
 
 - **Modelos 3D das Sete Runas do Sol** (vindos do pacote `rp-tag-runas-do-sol`): os 7 itens
   `rune_*` trocam o ícone plano por modelos de elementos (16 a 34 peças cada) que usam a nova
@@ -8,6 +8,17 @@
 - **GitHub Actions** (`.github/workflows/build.yml`): todo push compila o mod com JDK 21 e publica
   o `.jar` como artefato "rptag-jar" na aba Actions.
 - `gradlew` marcado como executável no git.
+- **Runas v3** (pacote `rp-tag-runas-do-sol` atualizado): modelos esculpidos de 80 a 126 blocos com textura
+  pintada 256x256; brilho animado `rune_<nome>_fx.png` (8 quadros interpolados, luz total via `neoforge_data`);
+  runa solta no chão ganha aura em código (`RuneFxClient.groundAura`, respeita o modo de FX desligado);
+  sem brilho de encantamento (`isFoil` = false: o roxo sujava o dourado; o status da pesquisa continua no
+  tooltip). Removida a `rune_palette.png` da v2. Gerador em `tools/runas/`, guia em `docs/`.
+- **Céu da Dimensão Branca do Yu-Maho**: `YuSkyGeometry` (Java puro) + `YuWhiteEffects.renderSky` — abóbada
+  de blocos em tons de amarelo/ouro/creme com pulsar lento, núcleo de luz branco-dourado com 16 raios girando,
+  46 estrelas douradas de 8 pontas cintilando e 12 nuvens de blocos brancos derivando. Névoa e céu do bioma
+  agora amarelos (0xFFEB7A / 0xFFE72A) para o chão se fundir ao horizonte. Prévia: `tools/ceu-yumaho/Preview.java`.
+- **CPM declarado** (`compileOnly maven.modrinth:custom-player-models:1.21v0.6.27a-neoforge`): a 5.78.19
+  não compilava sem ele (`KingCpmCompat`). Não vai dentro do jar; o mod roda sem CPM.
 
 ## 5.13.5 — a saída é no SPAWN, o portal se atravessa e o vazio escureceu — 2026-11-02
 

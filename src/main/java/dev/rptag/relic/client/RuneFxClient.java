@@ -12,6 +12,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import dev.rptag.relic.RuneItem;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -64,14 +66,21 @@ public final class RuneFxClient {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel lv = mc.level;
-        if (lv == null || (FX.isEmpty() && MARKS.isEmpty())) return;
+        if (lv == null) return;
+        // (5.78.20) runas soltas no chão ganham aura (sol girando, anéis e feixes na cor da runa)
+        List<ItemEntity> drops = new ArrayList<>();
+        if (!FxQualidade.desligado() && mc.player != null)
+            for (Entity en : lv.entitiesForRendering())
+                if (en instanceof ItemEntity ie && ie.getItem().getItem() instanceof RuneItem && ie.distanceToSqr(mc.player) < 48 * 48) drops.add(ie);
+        if (FX.isEmpty() && MARKS.isEmpty() && drops.isEmpty()) return;
         Vec3 cam = e.getCamera().getPosition();
         float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         Matrix4f m = e.getPoseStack().last().pose();
         MultiBufferSource.BufferSource bs = mc.renderBuffers().bufferSource();
 
-        if (!FX.isEmpty() && !FxQualidade.desligado()) {
+        if ((!FX.isEmpty() || !drops.isEmpty()) && !FxQualidade.desligado()) {
             VertexConsumer vc = bs.getBuffer(RenderType.lightning());
+            for (ItemEntity ie : drops) groundAura(vc, m, cam, ie, lv.getGameTime() + pt, pt);
             for (Fx f : FX) {
                 float t = f.age + pt;
                 Vec3 o = where(lv, f, pt);
@@ -294,4 +303,27 @@ public final class RuneFxClient {
     }
 
     private RuneFxClient() {}
+
+    // ---- runa solta no chão: sol girando, anel e feixes de luz subindo (cor da runa)
+    private static void groundAura(VertexConsumer vc, Matrix4f m, Vec3 cam, ItemEntity ie, float t, float pt) {
+        Rune r = Rune.of(ie.getItem());
+        if (r == null) return;
+        float[] c = r.col;
+        Vec3 o = ie.getPosition(pt);
+        Vec3 core = o.add(0, 0.55 + 0.08 * Mth.sin(t * 0.1f), 0);
+        sun(vc, m, cam, core, facing(cam, core), 0.42f, 8, t * 0.03f, 0.03f, c, 0.55f);
+        ring(vc, m, cam, o.add(0, 0.04, 0), FLAT, 0.55, 0.55, 0.04f, 24, t * 0.04f, 12, 0.6f, c, 0.6f);
+        ring(vc, m, cam, o.add(0, 0.04, 0), FLAT, 0.8, 0.8, 0.025f, 28, -t * 0.03f, 14, 0.5f, c, 0.35f);
+        for (int i = 0; i < 4; i++) {
+            float ang = t * 0.02f + i * Mth.HALF_PI, h = 0.9f + 0.7f * (0.5f + 0.5f * Mth.sin(t * 0.07f + i * 1.7f));
+            Vec3 b = o.add(Math.cos(ang) * 0.5, 0.05, Math.sin(ang) * 0.5);
+            glow(vc, m, cam, b, b.add(0, h, 0), 0.03f, c, 0.4f);
+        }
+        for (int i = 0; i < 3; i++) {
+            float ang = -t * 0.06f + i * Mth.TWO_PI / 3f;
+            Vec3 p0 = core.add(Math.cos(ang) * 0.5, 0.1 * Mth.sin(t * 0.2f + i), Math.sin(ang) * 0.5);
+            Vec3 p1 = core.add(Math.cos(ang + 0.35f) * 0.5, 0.1 * Mth.sin(t * 0.2f + i + 0.4f), Math.sin(ang + 0.35f) * 0.5);
+            glow(vc, m, cam, p0, p1, 0.04f, c, 0.9f);
+        }
+    }
 }

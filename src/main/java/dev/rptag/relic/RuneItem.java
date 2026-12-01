@@ -89,8 +89,9 @@ public final class RuneItem extends Item {
         if (FMLEnvironment.dist == Dist.CLIENT) dev.rptag.relic.client.RelicClient.appendStatus(rune, tip);
     }
 
+    // (5.78.20) sem brilho de encantamento: o roxo sujava o dourado do modelo 3D (o status de pesquisa segue no tooltip)
     @Override
     public boolean isFoil(ItemStack stack) {
-        return FMLEnvironment.dist == Dist.CLIENT && dev.rptag.relic.client.RelicClient.isResearchedClient(rune);
+        return false;
     }
 }
