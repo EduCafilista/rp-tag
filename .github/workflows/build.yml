@@ -29,3 +29,11 @@ jobs:
           name: rptag-jar
           path: build/libs/*.jar
           if-no-files-found: error
+
+      # TEMPORARIO: inspeciona a API do CPM para ajustar o KingCpmCompat
+      - name: Inspecionar CPM
+        if: always()
+        run: |
+          curl -s 'https://api.modrinth.com/v2/project/h1E7sQNL/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | python3 -c "import json,sys;[print('VER',v['version_number'],v['date_published'][:10]) for v in json.load(sys.stdin)[:8]]"
+          J=$(find ~/.gradle/caches -name 'custom-player-models*.jar' | head -1); echo "JAR $J"
+          for c in com.tom.cpm.shared.model.RenderManager com.tom.cpm.shared.animation.AnimationState com.tom.cpm.client.PlayerRenderManager; do javap -cp "$J" -public $c | grep -E "class|Player|AnimationState\(|bind|prepare|load" | sed 's/^/SIG /'; done
