@@ -10,10 +10,11 @@
   runa solta no chão ganha aura em código (`RuneFxClient.groundAura`, respeita o modo de FX desligado);
   sem brilho de encantamento (`isFoil` = false: o roxo sujava o dourado; o status da pesquisa continua no
   tooltip). Removida a `rune_palette.png` da v2. Gerador em `tools/runas/`, guia em `docs/`.
-- **Céu da Dimensão Branca do Yu-Maho**: `YuSkyGeometry` (Java puro) + `YuWhiteEffects.renderSky` — abóbada
-  de blocos em tons de amarelo/ouro/creme com pulsar lento, núcleo de luz branco-dourado com 16 raios girando,
-  46 estrelas douradas de 8 pontas cintilando e 12 nuvens de blocos brancos derivando. Névoa e céu do bioma
-  agora amarelos (0xFFEB7A / 0xFFE72A) para o chão se fundir ao horizonte. Prévia: `tools/ceu-yumaho/Preview.java`.
+- **Céu da Dimensão Branca do Yu-Maho**: `YuSkyGeometry` (Java puro) + `YuWhiteEffects.renderSky` — uma aura
+  lisa (sem blocos): degradê de creme-branco no horizonte até dourado no alto, manchas suaves de amarelo-limão,
+  âmbar e branco se movendo devagar, 3 véus de luz ondulando, brilho branco-dourado com raios suaves e 11 nuvens
+  fofas derivando. Névoa e céu do bioma amarelos (0xFFF3C4 / 0xFFE72A) para o chão se fundir ao horizonte.
+  Prévia: `tools/ceu-yumaho/Preview.java` (usa a mesma geometria do jogo).
 - **CPM declarado** (`compileOnly maven.modrinth:custom-player-models:1.21v0.6.27a-neoforge`): a 5.78.19
   não compilava sem ele (`KingCpmCompat`). Não vai dentro do jar; o mod roda sem CPM.
 
