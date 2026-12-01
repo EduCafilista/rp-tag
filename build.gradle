@@ -59,7 +59,23 @@ jar {
 }
 
 // (4.2.0) primeiros testes Java (JUnit 5) — so classes puras, sem Minecraft
+// (5.78.20) Repositorio do Modrinth so para o Customizable Player Models (KingCpmCompat)
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
 dependencies {
+    // (5.78.20) CPM opcional: so para compilar o KingCpmCompat (copias do Rei com o modelo CPM).
+    // compileOnly = nao vai dentro do jar e o mod continua rodando sem CPM instalado.
+    compileOnly "maven.modrinth:custom-player-models:${project.findProperty('cpm_version') ?: '1.21v0.6.25a-neoforge'}"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     // gson vem das dependencias do jogo (versao estrita 2.10.1), via addModdingDependenciesTo
