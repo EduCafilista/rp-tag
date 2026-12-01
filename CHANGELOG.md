@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.78.20 — runas em 3D e compilação automática no GitHub — 2026-12-01
+
+- **Modelos 3D das Sete Runas do Sol** (vindos do pacote `rp-tag-runas-do-sol`): os 7 itens
+  `rune_*` trocam o ícone plano por modelos de elementos (16 a 34 peças cada) que usam a nova
+  textura-paleta `textures/item/rune_palette.png`. As texturas planas antigas continuam no mod.
+- **GitHub Actions** (`.github/workflows/build.yml`): todo push compila o mod com JDK 21 e publica
+  o `.jar` como artefato "rptag-jar" na aba Actions.
+- `gradlew` marcado como executável no git.
+
 ## 5.13.5 — a saída é no SPAWN, o portal se atravessa e o vazio escureceu — 2026-11-02
 
 > Dono: **"quando o player sair... nao é para ter nenhum rp admin avisar na tela do player"**,
