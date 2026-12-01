@@ -2,9 +2,6 @@
 
 ## 5.78.20 — runas v3, céu amarelo do Yu-Maho e compilação automática no GitHub — 2026-12-01
 
-- **Modelos 3D das Sete Runas do Sol** (vindos do pacote `rp-tag-runas-do-sol`): os 7 itens
-  `rune_*` trocam o ícone plano por modelos de elementos (16 a 34 peças cada) que usam a nova
-  textura-paleta `textures/item/rune_palette.png`. As texturas planas antigas continuam no mod.
 - **GitHub Actions** (`.github/workflows/build.yml`): todo push compila o mod com JDK 21 e publica
   o `.jar` como artefato "rptag-jar" na aba Actions.
 - `gradlew` marcado como executável no git.
