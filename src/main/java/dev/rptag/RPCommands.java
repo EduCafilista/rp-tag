@@ -1342,7 +1342,7 @@ public final class RPCommands {
                                                     String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
                                                     avisar(ctx, alvos, "infeccao2", texto);
                                                     return Command.SINGLE_SUCCESS;
-                                                }))
+                                                })))
                                 // (5.78.23) SOL: o sol nasce e o Oozaru o devora (animação do Oitavo Selo)
                                 .then(Commands.literal("sol")
                                         .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
