@@ -18,12 +18,11 @@ import java.util.List;
 
 /**
  * /modo iluminacao|sculk|sculk2|off [jogadores]   (OP)
- * /avisar sol|sculk|libertacao <mensagem>         (OP) aviso em tela cheia para todos
+ * (5.78.23) avisos sol/sculk/libertacao: /rp admin avisar <jogadores> sol|sculk|libertacao <texto>
  */
 @EventBusSubscriber(modid = Sol.MODID)
 public final class SolCommands {
     private static final List<String> MODES = List.of("iluminacao", "sculk", "sculk2", "off");
-    private static final List<String> STYLES = List.of("sol", "sculk", "libertacao");
 
     @SubscribeEvent
     public static void register(RegisterCommandsEvent e) {
@@ -32,10 +31,7 @@ public final class SolCommands {
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(MODES, b))
                         .executes(c -> mode(c, List.of(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("alvos", EntityArgument.players()).executes(c -> mode(c, EntityArgument.getPlayers(c, "alvos"))))));
-        e.getDispatcher().register(Commands.literal("avisar").requires(s -> s.hasPermission(2))
-                .then(Commands.argument("estilo", StringArgumentType.word())
-                        .suggests((c, b) -> SharedSuggestionProvider.suggest(STYLES, b))
-                        .then(Commands.argument("mensagem", StringArgumentType.greedyString()).executes(SolCommands::announce))));
+        // (5.78.23) o /avisar saiu: os avisos sol/sculk/libertacao agora são /rp admin avisar <jogadores> sol|sculk|libertacao <texto>
     }
 
     private static int mode(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> targets) {
@@ -53,17 +49,6 @@ public final class SolCommands {
         return targets.size();
     }
 
-    private static int announce(CommandContext<CommandSourceStack> c) {
-        int style = switch (StringArgumentType.getString(c, "estilo").toLowerCase()) {
-            case "sol" -> AnnouncePayload.SOL;
-            case "sculk" -> AnnouncePayload.SCULK;
-            case "libertacao", "libertação" -> AnnouncePayload.LIBERTACAO;
-            default -> -1;
-        };
-        if (style < 0) { c.getSource().sendFailure(Component.literal("Estilos: " + String.join(", ", STYLES))); return 0; }
-        PacketDistributor.sendToAllPlayers(new AnnouncePayload(style, StringArgumentType.getString(c, "mensagem"), style == AnnouncePayload.SCULK ? 200 : 220));
-        return 1;
-    }
 
     private SolCommands() {}
 }

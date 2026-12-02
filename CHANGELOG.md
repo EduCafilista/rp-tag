@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.78.23 — avisos sol/sculk/libertacao no /rp admin avisar — 2026-12-02
+
+- Os avisos animados do pacote do Oitavo Selo agora ficam no lugar dos outros avisos:
+  `/rp admin avisar <jogadores> sol|sculk|libertacao <texto>` (12 s, aceita cores com &).
+- O comando separado `/avisar` foi removido (o `/modo` continua). O Oitavo Selo segue disparando a
+  Libertação sozinho para todos.
+- Não confundir com a carta de tarô `sol` do `/rp admin avisar2` (estilo 33), que continua igual.
+
 ## 5.78.22 — roda das runas só com runa e teclas silenciosas — 2026-12-02
 
 - **Roda das runas (O) e pesquisa (P)** só funcionam para quem tem pelo menos uma runa — equipada (Porta-Runas

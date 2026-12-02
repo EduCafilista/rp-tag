@@ -488,6 +488,19 @@ public final class RPCommands {
                         }));
     }
 
+    /**
+     * (5.78.23) Avisos animados do pacote do Oitavo Selo (sol, sculk, libertacao): moram no
+     * /rp admin avisar junto dos outros, mas usam a animação própria (AnnouncePayload/AnnounceClient)
+     * em vez do ScreenTextPayload. Não confunda com a carta "sol" do /rp admin avisar2 (estilo 33).
+     */
+    private static void avisarAnimado(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
+            java.util.Collection<ServerPlayer> alvos, int estilo, String nome, String texto) {
+        dev.rptag.sol.AnnouncePayload payload = new dev.rptag.sol.AnnouncePayload(estilo, translateAmp(texto), 240); // 12 s, igual aos outros
+        for (ServerPlayer alvo : alvos) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(alvo, payload);
+        final int n = alvos.size();
+        ctx.getSource().sendSuccess(() -> Component.literal("\u00a7aAviso (" + nome.toUpperCase(java.util.Locale.ROOT) + ") na tela de " + n + " jogador(es)!"), true);
+    }
+
     private static void avisar(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
             java.util.Collection<ServerPlayer> alvos, String estilo, String texto) {
         int style = switch (estilo) {
@@ -910,7 +923,7 @@ public final class RPCommands {
                     + "/rp admin vampiro <jogadores> ligar|desligar \u00a77\u2014 o ATRIBUTO rptag:vampiro: o sol passa a queimar\u00a7c\n"
                     + "/rp admin vampiro ver <jogadores> \u00a77\u2014 mostra quem \u00e9 vampiro / est\u00e1 no sol / est\u00e1 protegido\u00a7c\n"
                     + "/rp admin eclipse dar <jogadores> \u00a77\u2014 entrega o AMULETO DO ECLIPSE (na m\u00e3o: o sol n\u00e3o queima)\u00a7c\n"
-                    + "/rp admin avisar <jogadores> [estilo] <texto> \u00a77\u2014 texto na tela; estilos: classico, pesadelo, pesadelo2, runico, real, morte, inferno, gelo, divino, void, sangue, demoniaco, expurgo, ciberpsicose, energia, conhecimento (alvos: nomes ou @a), morteop, medoop, infeccao, infeccao2\u00a7c\n"
+                    + "/rp admin avisar <jogadores> [estilo] <texto> \u00a77\u2014 texto na tela; estilos: classico, pesadelo, pesadelo2, runico, real, morte, inferno, gelo, divino, void, sangue, demoniaco, expurgo, ciberpsicose, energia, conhecimento (alvos: nomes ou @a), morteop, medoop, infeccao, infeccao2, sol, sculk, libertacao\u00a7c\n"
                     + "/rp admin avisar2 <jogadores> <estilo> <texto> \u00a77\u2014 a SECAO NOVA (Lord of the Mysteries + cartas de taro; nada disso existe no avisar): louco, tolo/foulo, marinheiro/enforcado, espectador/justica, eremita, julgamento, lua, mago, morte2, sol, torre, estrela, fita\u00a7c\n"
                 + "/rp admin avisozona <id> <texto> \u00a77\u2014 avisa TODO DENTRO da lorezone\u00a7c\n"
                     + "/rp admin chatlocal on|off \u00a77\u2014 chat normal por proximidade\u00a7c\n"
@@ -1328,6 +1341,33 @@ public final class RPCommands {
                                                     var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
                                                     String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
                                                     avisar(ctx, alvos, "infeccao2", texto);
+                                                    return Command.SINGLE_SUCCESS;
+                                                }))
+                                // (5.78.23) SOL: o sol nasce e o Oozaru o devora (animação do Oitavo Selo)
+                                .then(Commands.literal("sol")
+                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                                .executes(ctx -> {
+                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
+                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
+                                                    avisarAnimado(ctx, alvos, dev.rptag.sol.AnnouncePayload.SOL, "sol", texto);
+                                                    return Command.SINGLE_SUCCESS;
+                                                })))
+                                // (5.78.23) SCULK: tentáculos de sculk seguram a mensagem
+                                .then(Commands.literal("sculk")
+                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                                .executes(ctx -> {
+                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
+                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
+                                                    avisarAnimado(ctx, alvos, dev.rptag.sol.AnnouncePayload.SCULK, "sculk", texto);
+                                                    return Command.SINGLE_SUCCESS;
+                                                })))
+                                // (5.78.23) LIBERTAÇÃO: inundação dourada, correntes rompem (a mesma do Oitavo Selo)
+                                .then(Commands.literal("libertacao")
+                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                                .executes(ctx -> {
+                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
+                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
+                                                    avisarAnimado(ctx, alvos, dev.rptag.sol.AnnouncePayload.LIBERTACAO, "libertacao", texto);
                                                     return Command.SINGLE_SUCCESS;
                                                 })))))
                 // ================================================= (5.16.2) /rp admin avisar2
