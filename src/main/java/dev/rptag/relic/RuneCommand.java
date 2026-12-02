@@ -116,6 +116,10 @@ public final class RuneCommand {
             ItemStack st = new ItemStack(r.item());
             if (!sp.getInventory().add(st)) sp.drop(st, false);
         }
+        if (rs.size() == Rune.ALL.length) { // (5.78.21) "todas" entrega também o Oitavo Selo
+            ItemStack seal = new ItemStack(RelicItems.SEAL.get());
+            if (!sp.getInventory().add(seal)) sp.drop(seal, false);
+        }
         src.sendSuccess(() -> Component.translatable("msg.rune.cmd_give", sp.getDisplayName()), true);
         return rs.size();
     }

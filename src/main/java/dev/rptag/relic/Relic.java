@@ -37,6 +37,7 @@ public final class Relic {
     private static void tabs(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey().equals(TAB_TOOLS) || e.getTabKey().equals(TAB_COMBAT)) {
             for (Rune r : Rune.ALL) e.accept(r.item());
+            e.accept(RelicItems.SEAL.get());
         }
     }
 

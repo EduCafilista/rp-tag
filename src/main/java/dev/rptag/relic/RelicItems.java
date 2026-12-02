@@ -19,5 +19,9 @@ public final class RelicItems {
                     () -> new RuneItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(), r)));
     }
 
+    /** (5.78.21) Oitavo Selo: Plenitude Solar + Libertação Completa (evento). */
+    public static final DeferredItem<SolarSealItem> SEAL = ITEMS.register("seal_eighth",
+            () -> new SolarSealItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+
     private RelicItems() {}
 }

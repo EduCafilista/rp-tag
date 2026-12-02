@@ -51,6 +51,23 @@ public final class RuneLogic {
     private static final Map<UUID, Map<UUID, Long>> MARKS = new HashMap<>();
     private static final Map<UUID, Shield> SHIELDS = new HashMap<>();
 
+    // (5.78.21) Oitavo Selo — Plenitude Solar. Constantes de balanceamento:
+    static final int PLEN_TICKS = 600;            // 30 s de bênçãos
+    static final double PLEN_RADIUS = 24;         // alcance (jogadores)
+    static final float PLEN_STEAL = 0.30f;        // roubo de vida durante a Plenitude
+    static final float PLEN_STEAL_CAP = 12f;      // teto por golpe (6 corações)
+    static final int PLEN_COOLDOWN = 6000;        // 5 min
+    static final int LIBERTACAO_RADIUS = 24;      // raio da Libertação Completa
+    static final boolean LIBERTACAO_NOON = true;  // vira meio-dia de tempo limpo
+    /** Até quando o jogador está sob a Plenitude (vale mesmo sem as runas equipadas). */
+    private static final Map<UUID, Long> PLEN_UNTIL = new HashMap<>();
+    private static final Map<UUID, Long> PLEN_CD = new HashMap<>();
+
+    private static boolean plen(Player p, long now) {
+        Long u = PLEN_UNTIL.get(p.getUUID());
+        return u != null && now < u;
+    }
+
     public static boolean researched(Player p, Rune r) {
         return (p.getData(RelicAttachments.RESEARCH.get()) & r.bit()) != 0;
     }
@@ -209,23 +226,7 @@ public final class RuneLogic {
                 fx(lv, RuneFxPayload.SHOCK, r, sp.position(), sp.getId(), 40);
                 sp.displayClientMessage(Component.translatable("msg.rune.revealed", host.size(), other.size()).withStyle(ChatFormatting.AQUA), true);
             }
-            case CONFLITO -> {
-                List<LivingEntity> list = lv.getEntitiesOfClass(LivingEntity.class, sp.getBoundingBox().inflate(6.0),
-                        e -> e != sp && e.isAlive() && !e.isAlliedTo(sp) && !(e instanceof Player pl && (pl.isCreative() || pl.isSpectator())));
-                for (LivingEntity e : list) {
-                    if (e.distanceToSqr(sp) > 36.0) continue;
-                    e.hurt(lv.damageSources().playerAttack(sp), 10.0f);
-                    e.igniteForSeconds(5);
-                    Vec3 d = e.position().subtract(sp.position());
-                    Vec3 h = new Vec3(d.x, 0, d.z);
-                    h = h.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : h.normalize();
-                    e.push(h.x * 1.35, 0.45, h.z * 1.35);
-                    e.hurtMarked = true;
-                }
-                lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0f, 1.15f);
-                lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0f, 0.8f);
-                fx(lv, RuneFxPayload.BLAST, r, sp.position(), -1, 30);
-            }
+            case CONFLITO -> conflictBlast(sp, lv, false);
             case SACRIFICIO -> {
                 SHIELDS.put(sp.getUUID(), new Shield(sp, now + 200));
                 lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0f, 0.9f);
@@ -238,6 +239,27 @@ public final class RuneLogic {
             }
             default -> { }
         }
+    }
+
+
+    /** Conflito / Ruptura Solar: explosão de 6 blocos, 10 de dano, fogo e empurrão. */
+    private static void conflictBlast(ServerPlayer sp, ServerLevel lv, boolean poupaJogadores) {
+        List<LivingEntity> list = lv.getEntitiesOfClass(LivingEntity.class, sp.getBoundingBox().inflate(6.0),
+                e -> e != sp && e.isAlive() && !e.isAlliedTo(sp) && !(e instanceof Player pl && (poupaJogadores || pl.isCreative() || pl.isSpectator())));
+        Rune r = Rune.CONFLITO;
+        for (LivingEntity e : list) {
+            if (e.distanceToSqr(sp) > 36.0) continue;
+            e.hurt(lv.damageSources().playerAttack(sp), 10.0f);
+            e.igniteForSeconds(5);
+            Vec3 d = e.position().subtract(sp.position());
+            Vec3 h = new Vec3(d.x, 0, d.z);
+            h = h.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : h.normalize();
+            e.push(h.x * 1.35, 0.45, h.z * 1.35);
+            e.hurtMarked = true;
+        }
+        lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0f, 1.15f);
+        lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0f, 0.8f);
+        fx(lv, RuneFxPayload.BLAST, r, sp.position(), -1, 30);
     }
 
     private static boolean isHostile(LivingEntity e, ServerPlayer sp) {
@@ -253,19 +275,21 @@ public final class RuneLogic {
         UUID id = sp.getUUID();
         Shield sh = SHIELDS.get(id);
         if (sh != null) {
-            if (!sp.isAlive() || sp.serverLevel() != sh.level || now >= sh.until || !RelicSlots.isEquipped(sp, Rune.SACRIFICIO)) {
+            if (!sp.isAlive() || sp.serverLevel() != sh.level || now >= sh.until || (!plen(sp, now) && !RelicSlots.isEquipped(sp, Rune.SACRIFICIO))) {
                 SHIELDS.remove(id);
                 if (now >= sh.until && sp.isAlive())
                     sp.displayClientMessage(Component.translatable("msg.rune.shield_ended").withStyle(ChatFormatting.GRAY), true);
             } else sh.pos = sp.position();
         }
         Long et = ETERNITY_UNTIL.get(id);
-        if (et != null && (now >= et || !RelicSlots.isEquipped(sp, Rune.ETERNIDADE))) {
+        if (et != null && (now >= et || (!plen(sp, now) && !RelicSlots.isEquipped(sp, Rune.ETERNIDADE)))) {
             ETERNITY_UNTIL.remove(id);
             if (now >= et) sp.displayClientMessage(Component.translatable("msg.rune.sun_faded").withStyle(ChatFormatting.GRAY), true);
         }
         Long pr = PRIDE_UNTIL.get(id);
-        if (pr != null && (now >= pr || !RelicSlots.isEquipped(sp, Rune.ORGULHO))) PRIDE_UNTIL.remove(id);
+        if (pr != null && (now >= pr || (!plen(sp, now) && !RelicSlots.isEquipped(sp, Rune.ORGULHO)))) PRIDE_UNTIL.remove(id);
+        Long pl = PLEN_UNTIL.get(id);
+        if (pl != null && now >= pl) PLEN_UNTIL.remove(id);
 
         // Sinergia das 7 Runas Pesquisadas e Equipadas: Coroa Solar (+2 corações solares + resistência ao fogo + halo sutil)
         if (sp.tickCount % 20 == 0) {
@@ -294,7 +318,8 @@ public final class RuneLogic {
     public static void knockback(LivingKnockBackEvent ev) {
         if (!(ev.getEntity() instanceof ServerPlayer sp)) return;
         Long u = PRIDE_UNTIL.get(sp.getUUID());
-        if (u != null && sp.level().getGameTime() < u && RelicSlots.isEquipped(sp, Rune.ORGULHO)) ev.setCanceled(true);
+        long now = sp.level().getGameTime();
+        if (u != null && now < u && (plen(sp, now) || RelicSlots.isEquipped(sp, Rune.ORGULHO))) ev.setCanceled(true);
     }
 
     /** Memória (+25% em marcados), Sacrifício (absorve 50%) e Eternidade (3 s invulnerável). */
@@ -311,7 +336,7 @@ public final class RuneLogic {
             }
         }
         if (ev.getSource().getEntity() instanceof ServerPlayer atk
-                && RelicSlots.isEquipped(atk, Rune.MEMORIA) && researched(atk, Rune.MEMORIA)) {
+                && (plen(atk, now) || (RelicSlots.isEquipped(atk, Rune.MEMORIA) && researched(atk, Rune.MEMORIA)))) {
             Map<UUID, Long> m = MARKS.get(atk.getUUID());
             if (m != null) {
                 Long u = m.get(target.getUUID());
@@ -350,7 +375,7 @@ public final class RuneLogic {
         long now = sp.level().getGameTime();
         Long u = ETERNITY_UNTIL.get(sp.getUUID());
         if (u == null || now >= u) return;
-        if (!RelicSlots.isEquipped(sp, Rune.ETERNIDADE) || !researched(sp, Rune.ETERNIDADE)) return;
+        if (!plen(sp, now) && (!RelicSlots.isEquipped(sp, Rune.ETERNIDADE) || !researched(sp, Rune.ETERNIDADE))) return;
         ETERNITY_UNTIL.remove(sp.getUUID());
         ETERNITY_INVULN.put(sp.getUUID(), now + 60);
         ev.setNewDamage(0f);
@@ -369,8 +394,9 @@ public final class RuneLogic {
         if (ev.getEntity().level().isClientSide) return;
         if (!(ev.getSource().getEntity() instanceof ServerPlayer atk)) return;
         if (ev.getEntity() == atk || ev.getNewDamage() <= 0f) return;
-        if (!RelicSlots.isEquipped(atk, Rune.SANGUE) || !researched(atk, Rune.SANGUE)) return;
-        float heal = Math.min(6.0f, ev.getNewDamage() * 0.15f);
+        boolean pleno = plen(atk, atk.level().getGameTime());
+        if (!pleno && (!RelicSlots.isEquipped(atk, Rune.SANGUE) || !researched(atk, Rune.SANGUE))) return;
+        float heal = pleno ? Math.min(PLEN_STEAL_CAP, ev.getNewDamage() * PLEN_STEAL) : Math.min(6.0f, ev.getNewDamage() * 0.15f);
         if (heal <= 0.05f) return;
         atk.heal(heal);
         fx(atk.serverLevel(), RuneFxPayload.DRAIN, Rune.SANGUE, ev.getEntity().position(), ev.getEntity().getId(), 18);
@@ -385,7 +411,83 @@ public final class RuneLogic {
     public static void logout(PlayerEvent.PlayerLoggedOutEvent ev) {
         UUID id = ev.getEntity().getUUID();
         PRIDE_UNTIL.remove(id); ETERNITY_UNTIL.remove(id); ETERNITY_INVULN.remove(id);
-        MARKS.remove(id); SHIELDS.remove(id);
+        MARKS.remove(id); SHIELDS.remove(id); PLEN_UNTIL.remove(id);
+    }
+
+    // ------------------------------------------------------------------ (5.78.21) Oitavo Selo
+    /**
+     * Plenitude Solar: as sete essências de uma vez para todos os jogadores num raio de 24 blocos
+     * (vale mesmo sem as runas equipadas) + Ruptura Solar no dono + Libertação Completa.
+     */
+    public static void plenitude(ServerPlayer c) {
+        if (!c.isAlive() || c.isSpectator()) return;
+        ServerLevel lv = c.serverLevel();
+        long now = lv.getGameTime();
+        Long cd = PLEN_CD.get(c.getUUID());
+        if (cd != null && now < cd) {
+            c.displayClientMessage(Component.translatable("msg.seal.cooldown", String.format("%.0f", (cd - now) / 20.0))
+                    .withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        PLEN_CD.put(c.getUUID(), now + PLEN_COOLDOWN);
+
+        List<ServerPlayer> allies = lv.getPlayers(p -> !p.isSpectator() && p.isAlive() && p.distanceTo(c) <= PLEN_RADIUS);
+        for (ServerPlayer a : allies) {
+            UUID id = a.getUUID();
+            PLEN_UNTIL.put(id, now + PLEN_TICKS);
+            a.heal(a.getMaxHealth());                                                                       // Renascimento
+            a.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 2, false, true, true));
+            a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, PLEN_TICKS, 2, false, true, true)); // Vontade Inabalável
+            PRIDE_UNTIL.put(id, now + PLEN_TICKS);
+            revealFor(a, lv, now);                                                                          // Visão Ancestral
+            SHIELDS.put(id, new Shield(a, now + PLEN_TICKS));                                               // Último Refúgio
+            ETERNITY_UNTIL.put(id, now + PLEN_TICKS);                                                       // Segundo Sol
+            fx(lv, RuneFxPayload.HEAL, Rune.ORIGEM, a.position(), a.getId(), 44);
+            fx(lv, RuneFxPayload.HALO, Rune.ETERNIDADE, a.position(), a.getId(), PLEN_TICKS);
+            fx(lv, RuneFxPayload.DOME, Rune.SACRIFICIO, a.position(), a.getId(), PLEN_TICKS);
+            fx(lv, RuneFxPayload.PRIDE, Rune.ORGULHO, a.position(), a.getId(), PLEN_TICKS);
+            a.displayClientMessage(Component.translatable("msg.seal.plenitude").withStyle(ChatFormatting.GOLD), false);
+        }
+        conflictBlast(c, lv, true);                                                                         // Ruptura Solar
+        liberation(c, lv);
+    }
+
+    /** Visão Ancestral (Memória) para um jogador: marca hostis num raio de 24 blocos por 15 s. */
+    private static void revealFor(ServerPlayer sp, ServerLevel lv, long now) {
+        List<LivingEntity> list = lv.getEntitiesOfClass(LivingEntity.class, sp.getBoundingBox().inflate(24.0),
+                e -> e != sp && e.isAlive() && !e.isSpectator());
+        List<Integer> host = new ArrayList<>(), other = new ArrayList<>();
+        Map<UUID, Long> map = new HashMap<>();
+        for (LivingEntity e : list) {
+            if (isHostile(e, sp)) { host.add(e.getId()); map.put(e.getUUID(), now + 300); }
+            else other.add(e.getId());
+        }
+        MARKS.put(sp.getUUID(), map);
+        PacketDistributor.sendToPlayer(sp, new RuneRevealPayload(host, other, 300));
+    }
+
+    /** Libertação Completa: blocos da tag rptag:prison_barrier somem, meio-dia limpo, aviso dourado para todos. */
+    private static void liberation(ServerPlayer c, ServerLevel lv) {
+        net.minecraft.core.BlockPos o = c.blockPosition();
+        int r = LIBERTACAO_RADIUS, removed = 0;
+        net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.BLOCK, Relic.rl("prison_barrier"));
+        for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(o.offset(-r, -r, -r), o.offset(r, r, r))) {
+            if (p.distSqr(o) > (double) r * r) continue;
+            if (lv.getBlockState(p).is(tag)) { lv.removeBlock(p, false); removed++; }
+        }
+        if (LIBERTACAO_NOON) {
+            lv.setDayTime(6000L + (lv.getDayTime() / 24000L) * 24000L);
+            lv.setWeatherParameters(12000, 0, false, false);
+        }
+        lv.playSound(null, c.getX(), c.getY(), c.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 4f, 0.5f);
+        lv.playSound(null, c.getX(), c.getY(), c.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 3f, 0.6f);
+        lv.playSound(null, c.getX(), c.getY(), c.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 4f, 0.7f);
+        fx(lv, RuneFxPayload.SAVE, Rune.ETERNIDADE, c.position(), c.getId(), 56);
+        PacketDistributor.sendToAllPlayers(new dev.rptag.sol.AnnouncePayload(dev.rptag.sol.AnnouncePayload.LIBERTACAO,
+                Component.translatable("msg.seal.liberation.sub").getString(), 200));
+        final int n = removed;
+        c.sendSystemMessage(Component.translatable("msg.seal.liberation.log", n));
     }
 
     /** Cria no mundo um Santuário / Altar das Sete Runas do Sol para teste e roleplay! */

@@ -1,5 +1,25 @@
 # Changelog
 
+## 5.78.21 — Oitavo Selo + modos Sol/Sculk — 2026-12-02
+
+Vindo do pacote `rp-tag-oitavo-selo`, adaptado ao código do repo (`dev.rptag`, `AuraAnexos`, RuneLogic atual).
+
+- **Oitavo Selo** (`rptag:seal_eighth`, charm do Curios, abas Ferramentas/Combate; `/runa dar <alvo> todas` entrega junto).
+  Botão direito = **Plenitude Solar**: todos os jogadores a 24 blocos recebem vida cheia + Regeneração III, roubo de
+  vida 30% (teto 6 corações/golpe), Resistência III e sem empurrão, Visão Ancestral (marca hostis), escudo do Último
+  Refúgio e Segundo Sol por 30 s — mesmo sem as runas equipadas. Ruptura Solar no dono (não fere jogadores).
+  **Libertação Completa**: some com os blocos da tag `rptag:prison_barrier` num raio de 24 (correntes, grades,
+  barrier, teia — edite `data/rptag/tags/block/prison_barrier.json`), vira meio-dia limpo e mostra o aviso dourado
+  para todos. Recarga de 5 min. Constantes no topo de `RuneLogic` (PLEN_*, LIBERTACAO_*).
+- **Chama Celestial** (efeito): 1 de dano verdadeiro a cada 0,5 s por 15 s (`rptag:celestial_flame`, atravessa
+  armadura, efeitos, encantamentos e resistência; água não apaga).
+- **Tecla Z** (habilidade do modo): Macaco → Raio Solar · Iluminação → Destruição Celeste · Sculk/Sculk2 → Grito do
+  Warden. Sem modo, o Z não faz nada (não interfere na Cortina de Fumaça do Yu-Maho, que também é Z).
+- **/modo iluminacao|sculk|sculk2|off [jogadores]** (OP) e **/avisar sol|sculk|libertacao <mensagem>** (OP).
+- A troca da roda das runas H → J do pacote **não** foi aplicada: no repo a roda já está no **O** (J é a roda da
+  Gravidade).
+- `RuneGfx` virou público (usado pelos efeitos do Sol); a explosão do Conflito virou `conflictBlast` (reusada pela Ruptura Solar).
+
 ## 5.78.20 — runas v3, céu amarelo do Yu-Maho e compilação automática no GitHub — 2026-12-01
 
 - **GitHub Actions** (`.github/workflows/build.yml`): todo push compila o mod com JDK 21 e publica

@@ -7,14 +7,14 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /** Fitas, anéis, raios e o desenho do Sol. Tudo procedural e otimizado via FxQualidade. */
-final class RuneGfx {
-    static final float[] WHITE = {1f, 0.97f, 0.85f, 1f};
+public final class RuneGfx {
+    public static final float[] WHITE = {1f, 0.97f, 0.85f, 1f};
 
-    static void v(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 p, float[] c, float a) {
+    public static void v(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 p, float[] c, float a) {
         vc.addVertex(m, (float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z)).setColor(c[0], c[1], c[2], Mth.clamp(a, 0f, 1f));
     }
 
-    static void ribbon(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 p0, Vec3 p1, float w, float[] c, float a) {
+    public static void ribbon(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 p0, Vec3 p1, float w, float[] c, float a) {
         if (a <= 0.004f) return;
         Vec3 mid = p0.add(p1).scale(0.5).subtract(cam);
         Vec3 side = p1.subtract(p0).cross(mid);
@@ -27,7 +27,7 @@ final class RuneGfx {
     }
 
     /** Halo largo + miolo + núcleo claro (reduzido automaticamente em qualidades baixas). */
-    static void glow(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 p0, Vec3 p1, float w, float[] c, float a) {
+    public static void glow(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 p0, Vec3 p1, float w, float[] c, float a) {
         if (!FxQualidade.baixoOuMenos()) {
             ribbon(vc, m, cam, p0, p1, w * 2.6f, c, a * 0.18f);
         }
@@ -38,7 +38,7 @@ final class RuneGfx {
     }
 
     /** Base (direita, cima) voltada para a câmera. */
-    static Vec3[] facing(Vec3 cam, Vec3 at) {
+    public static Vec3[] facing(Vec3 cam, Vec3 at) {
         Vec3 n = cam.subtract(at);
         if (n.lengthSqr() < 1e-6) n = new Vec3(0, 0, 1);
         n = n.normalize();
@@ -48,10 +48,10 @@ final class RuneGfx {
         return new Vec3[]{r, n.cross(r).normalize()};
     }
 
-    static final Vec3[] FLAT = {new Vec3(1, 0, 0), new Vec3(0, 0, 1)};
+    public static final Vec3[] FLAT = {new Vec3(1, 0, 0), new Vec3(0, 0, 1)};
 
     /** Anel (ou elipse) num plano de base b. */
-    static void ring(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 o, Vec3[] b, double rx, double ry, float w, int segs, float rot,
+    public static void ring(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 o, Vec3[] b, double rx, double ry, float w, int segs, float rot,
                      int dashes, float dashFrac, float[] c, float a) {
         segs = FxQualidade.segmentos(segs);
         int per = dashes > 0 ? Math.max(1, segs / Math.max(1, dashes)) : segs;
@@ -65,7 +65,7 @@ final class RuneGfx {
     }
 
     /** O Sol: anel + raios alternados longos e curtos (n pares). */
-    static void sun(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 o, Vec3[] b, float r, int n, float rot, float w, float[] c, float a) {
+    public static void sun(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 o, Vec3[] b, float r, int n, float rot, float w, float[] c, float a) {
         ring(vc, m, cam, o, b, r * 0.55, r * 0.55, w, 28, rot, 0, 1f, c, a);
         int pairs = FxQualidade.baixoOuMenos() ? Math.max(4, n / 2) : n;
         for (int i = 0; i < pairs * 2; i++) {
@@ -76,8 +76,8 @@ final class RuneGfx {
         }
     }
 
-    static float ease(float t) { t = Mth.clamp(t, 0f, 1f); return 1f - (1f - t) * (1f - t) * (1f - t); }
-    static float hash(int n) { float s = Mth.sin(n * 12.9898f + 78.233f) * 43758.5453f; return s - (float) Math.floor(s); }
+    public static float ease(float t) { t = Mth.clamp(t, 0f, 1f); return 1f - (1f - t) * (1f - t) * (1f - t); }
+    public static float hash(int n) { float s = Mth.sin(n * 12.9898f + 78.233f) * 43758.5453f; return s - (float) Math.floor(s); }
 
     private RuneGfx() {}
 }
