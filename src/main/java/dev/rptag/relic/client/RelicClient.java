@@ -73,17 +73,29 @@ public final class RelicClient {
             LocalPlayer p = mc.player;
             if (p == null) { drain(); return; }
             if (mc.screen != null) { drain(); return; }
+            // (5.78.22) a roda e a pesquisa só existem para quem tem alguma runa — sem runa, a tecla não faz nada
+            if (!temRuna(p)) { drain(); return; }
             while (WHEEL.consumeClick()) mc.setScreen(new RuneWheelScreen());
             while (RESEARCH.consumeClick()) {
                 Rune r = Rune.of(p.getMainHandItem());
                 if (r == null) r = Rune.of(p.getOffhandItem());
-                if (r == null) { p.displayClientMessage(Component.translatable("msg.rune.hold").withStyle(ChatFormatting.GRAY), true); continue; }
+                if (r == null) continue; // sem runa na mão: silencioso
                 if (RuneLogic.researched(p, r)) {
                     p.displayClientMessage(Component.translatable("msg.rune.already").withStyle(ChatFormatting.YELLOW), true);
                     continue;
                 }
                 mc.setScreen(new ConstellationScreen(r));
             }
+        }
+
+        /** Tem pelo menos uma runa equipada (Porta-Runas/Curios) ou no inventário (inclui o Oitavo Selo). */
+        static boolean temRuna(LocalPlayer p) {
+            for (Rune r : Rune.ALL) if (RelicSlots.isEquipped(p, r)) return true;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                net.minecraft.world.item.ItemStack st = p.getInventory().getItem(i);
+                if (Rune.of(st) != null || st.is(dev.rptag.relic.RelicItems.SEAL.get())) return true;
+            }
+            return false;
         }
 
         private static void drain() {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.78.22 — roda das runas só com runa e teclas silenciosas — 2026-12-02
+
+- **Roda das runas (O) e pesquisa (P)** só funcionam para quem tem pelo menos uma runa — equipada (Porta-Runas
+  ou Curios) ou no inventário, contando o Oitavo Selo. Sem runa, as teclas não fazem nada. A pesquisa sem runa na
+  mão também ficou silenciosa.
+- **Sem avisos de "você não é X"** ao apertar teclas de personagem que você não tem: Rei ("Você não carrega a
+  Presença do Rei"), Vampiro ("Você não é um vampiro", roda e morcego) e Agarrar ("Este personagem não pode
+  agarrar"). As teclas simplesmente não fazem nada. O Vazio já era silencioso desde a 5.45.0 e o Yu-Maho também.
+- Continuam os avisos úteis para quem É o personagem (recarga, sem alvo, poder em 0%, precisa do amuleto) e o
+  aviso da Radiação para quem chega perto.
+
 ## 5.78.21 — Oitavo Selo + modos Sol/Sculk — 2026-12-02
 
 Vindo do pacote `rp-tag-oitavo-selo`, adaptado ao código do repo (`dev.rptag`, `AuraAnexos`, RuneLogic atual).

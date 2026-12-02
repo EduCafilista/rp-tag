@@ -45,8 +45,7 @@ public final class KingClient {
             LocalPlayer p = mc.player;
             if (p == null || mc.screen != null) { while (WHEEL.consumeClick()) {} return; }
             while (WHEEL.consumeClick()) {
-                if (KingAbilities.isKing(p)) mc.setScreen(new KingWheelScreen());
-                else p.displayClientMessage(Component.translatable("msg.king.notking"), true);
+                if (KingAbilities.isKing(p)) mc.setScreen(new KingWheelScreen()); // (5.78.22) quem não é Rei: silencioso
             }
         }
     }

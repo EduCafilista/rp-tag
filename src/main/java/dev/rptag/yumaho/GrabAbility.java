@@ -78,10 +78,7 @@ public final class GrabAbility {
             if (shift) throwTarget(sp, h); else release(sp, true);
             return;
         }
-        if (!(allowed(sp) || (YuPower.enabled(sp) && !blockedStyle(sp)))) {
-            sp.displayClientMessage(Component.translatable("msg.yumaho.grab.notallowed"), true);
-            return;
-        }
+        if (!(allowed(sp) || (YuPower.enabled(sp) && !blockedStyle(sp)))) return; // (5.78.22) sem aviso
         long left = CD.getOrDefault(sp.getUUID(), 0L) - sp.level().getGameTime();
         if (left > 0) {
             sp.displayClientMessage(Component.translatable("msg.yumaho.cooldown", Component.translatable("ability.yumaho.grab"),

@@ -185,7 +185,7 @@ public final class VampireLogic {
     // ------------------------------------------------------------------ morcego
     /** @param needAmulet true quando vem da roda: precisa ter o Amuleto do Morcego no inventário. */
     public static void toggleBat(ServerPlayer sp, boolean needAmulet) {
-        if (!isVampire(sp)) { msg(sp, "msg.vampire.not_vampire"); return; }
+        if (!isVampire(sp)) return; // (5.78.22) sem aviso
         if (isBat(sp)) { exitBat(sp); return; }
         if (needAmulet && !hasItem(sp, VampireItems.BAT_AMULET.get())) {
             msg(sp, "msg.vampire.need_amulet");

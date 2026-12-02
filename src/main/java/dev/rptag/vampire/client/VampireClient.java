@@ -65,11 +65,7 @@ public final class VampireClient {
             VampireFxClient.tick();
             if (p == null || mc.screen != null) { while (WHEEL.consumeClick()) {} return; }
             while (WHEEL.consumeClick()) {
-                if (VampireLogic.isVampire(p)) {
-                    mc.setScreen(new VampireWheelScreen());
-                } else if (!Boolean.TRUE.equals(p.getData(AuraAnexos.MACACO.get()))) {
-                    p.displayClientMessage(Component.translatable("msg.vampire.not_vampire"), true);
-                }
+                if (VampireLogic.isVampire(p)) mc.setScreen(new VampireWheelScreen()); // (5.78.22) quem não é vampiro: silencioso
             }
         }
 
