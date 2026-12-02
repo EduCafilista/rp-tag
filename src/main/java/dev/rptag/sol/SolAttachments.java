@@ -15,7 +15,7 @@ public final class SolAttachments {
     /** Modo ativo: 0 nenhum, 1 Iluminação, 2 Sculk, 3 Sculk 2 (frenesi). Salvo e sincronizado (o cliente desenha os efeitos). */
     public static final Supplier<AttachmentType<Integer>> MODE = TYPES.register("sol_mode", () ->
             AttachmentType.builder(() -> 0)
-                    .serialize(Codec.INT.fieldOf("mode"))
+                    .serialize(Codec.INT)
                     .sync(ByteBufCodecs.VAR_INT)
                     .build());
 
