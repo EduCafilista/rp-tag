@@ -555,6 +555,14 @@ public final class RPCommands {
                 style = 0;                     // sem fantasia: é ela falando
             }
         }
+        // (5.78.24) "Eufrates:" e "?????:" — a caixa do clássico (mesmo jeito do "ADM:") com uma
+        // aura em volta para os players reconhecerem: Eufrates = aura colorida discreta (40),
+        // ????? = aura negra de fumaça (41). O nome continua no texto, como no clássico.
+        if (style == 0 && !vozDaAxion && texto != null) {
+            String especial = texto.replaceAll("[&\u00a7].", "").trim().toLowerCase(java.util.Locale.ROOT);
+            if (especial.startsWith("eufrates:") || especial.startsWith("eufrates :")) style = 40;
+            else if (especial.startsWith("?????:") || especial.startsWith("????? :")) style = 41;
+        }
         // (5.75.0) PEDIDO 132: o aviso EGIPCIO saiu — nao ha mais estilo 12.
         final int estiloFinal = style;   // lambda do sendSuccess exige effectively final
         String traduzido = translateAmp(texto);

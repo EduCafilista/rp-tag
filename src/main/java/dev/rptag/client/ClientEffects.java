@@ -795,6 +795,11 @@ public final class ClientEffects {
         Font font = mc.font;
         int w = g.guiWidth();
         int h = g.guiHeight();
+        // (5.78.24) Eufrates: (40) e ?????: (41) = a caixa do clássico com uma aura em volta
+        if (textStyle == AvisoAura.EUFRATES || textStyle == AvisoAura.SOMBRA) {
+            desenhaAvisoCaixa(g, font, w, h, text, elapsed, textStyle);
+            return;
+        }
         // (3.69.0) CLASSICO virou CAIXA DE FALA (o campo aparece primeiro e
         // DEPOIS as letras sao escritas, estilo "Sniper: eu vou atras de
         // voces hein") — caminho proprio; pesadelo/runico/real seguem o
@@ -1371,6 +1376,12 @@ public final class ClientEffects {
 
     private static void desenhaAvisoCaixa(GuiGraphics g, Font font, int w, int h,
             String text, float elapsed) {
+        desenhaAvisoCaixa(g, font, w, h, text, elapsed, 0);
+    }
+
+    /** (5.78.24) aura: 0 = nenhuma, AvisoAura.EUFRATES (colorida) ou AvisoAura.SOMBRA (fumaça negra). */
+    private static void desenhaAvisoCaixa(GuiGraphics g, Font font, int w, int h,
+            String text, float elapsed, int aura) {
         long tAtraso = 220L; // as letras so comecam DEPOIS do campo pronto
         float pop = 0.88F + 0.12F * Math.min(1.0F, elapsed / 450.0F);
         float boxIn = Math.min(1.0F, elapsed / 180.0F);
@@ -1380,7 +1391,8 @@ public final class ClientEffects {
             return;
         }
         String limpo = text.replaceAll("\u00a7.", "");
-        int accent = 0xFF8C9EFF; // nome (antes do ":") em azul-periwinkle
+        long agoraAura = System.currentTimeMillis();
+        int accent = aura != 0 ? AvisoAura.corNome(aura, agoraAura) : 0xFF8C9EFF; // nome (antes do ":") em azul-periwinkle
         // ---- quebra o texto COMPLETO em linhas ESTAVEIS (o campo nasce
         // com o tamanho final e nao pula enquanto digita) ----
         float escala = 1.25F;
@@ -1409,6 +1421,10 @@ public final class ClientEffects {
         g.pose().translate(boxX + boxW / 2.0F, boxY + boxH / 2.0F, 0.0F);
         g.pose().scale(pop, pop, 1.0F);
         g.pose().translate(-(boxX + boxW / 2.0F), -(boxY + boxH / 2.0F), 0.0F);
+        if (aura != 0) { // (5.78.24) a aura vem por baixo da caixa
+            final GuiGraphics gg = g;
+            AvisoAura.desenha((x0, y0, x1, y1, cor) -> gg.fill(x0, y0, x1, y1, cor), aura, boxX, boxY, boxW, boxH, vis, agoraAura);
+        }
         g.fill(boxX + 3, boxY + 4, boxX + boxW + 3, boxY + boxH + 4,
                 (int) (90 * vis) << 24); // sombra
         g.fill(boxX - 1, boxY - 1, boxX + boxW + 1, boxY + boxH + 1,

@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.78.24 — avisos "Eufrates:" e "?????:" — 2026-12-03
+
+- `/rp admin avisar <jogadores> Eufrates: <texto>` — a mesma caixinha do aviso clássico (igual ao `ADM:`),
+  com uma **aura colorida discreta** em volta: brilho fino com as cores do arco-íris passando devagar (uma volta a
+  cada 9 s); a barrinha e o nome acompanham a cor. Estilo 40.
+- `/rp admin avisar <jogadores> ?????: <texto>` — a mesma caixinha com uma **aura negra**: sombra escura em volta e
+  fiapos de fumaça preta subindo devagar; o nome fica cinza apagado. Estilo 41.
+- Sem som e sem partículas extras (simples, só para os players reconhecerem quem está falando). Maiúsculas não
+  importam. Código em `client/AvisoAura.java` (Java puro); prévia em `tools/avisos-aura/Preview.java`.
+
 ## 5.78.23 — avisos sol/sculk/libertacao no /rp admin avisar — 2026-12-02
 
 - Os avisos animados do pacote do Oitavo Selo agora ficam no lugar dos outros avisos:
