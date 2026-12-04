@@ -2,7 +2,7 @@ package dev.rptag.bastao.client;
 
 /**
  * (5.78.26) Raios do Bastão Tecnológico — geometria pura (sem classes do Minecraft), para o jogo e a prévia
- * ({@code tools/bastao/Preview.java}) usarem o MESMO código. Desenha com mistura ADITIVA (RenderType.lightning):
+ * ({@code tools/bastao/Preview.java}) usarem o MESMO código. Desenha com mistura ADITIVA, sem cull (ChoqueRenderType):
  * cada raio = fita larga roxa fraca (brilho) + fita fina quase branca (miolo), sempre virada para a câmera.
  * Coordenadas no espaço do mundo relativo à câmera (a câmera está na origem).
  */

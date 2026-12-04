@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.78.29 — raios do bastão aparecem no jogo — 2026-12-04
+
+- **Os raios do Bastão Tecnológico não apareciam no jogo** (só na prévia). Eles eram desenhados com o
+  `RenderType.lightning()` do vanilla, que descarta a face "de costas" dos quads — e as fitas finas dos raios
+  caíam todas desse lado. Agora usam `ChoqueRenderType` (mesmo brilho aditivo do raio vanilla, sem cull, sem
+  gravar profundidade). Vale para o choque do golpe, as faíscas do atordoado e a pancada da queda.
+- Visual igual ao da prévia da 5.78.26 (sem mudar formas/cores).
+- Log único no cliente ("primeiro choque do bastão recebido") para diagnosticar se algo ainda falhar.
+
 ## 5.78.28 — raios do bastão de volta ao visual da 5.78.26 — 2026-12-04
 
 - A pedido do dono: os raios voltam a ser os da 5.78.26 (finos, 6 por golpe, 0,6 s) e saem as faíscas vanilla

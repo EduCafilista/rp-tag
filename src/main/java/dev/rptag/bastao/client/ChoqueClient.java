@@ -32,7 +32,10 @@ public final class ChoqueClient {
     private static final Map<Integer, Corpo> CORPOS = new HashMap<>();
     private static final List<Pancada> PANCADAS = new ArrayList<>();
 
+    private static boolean logou;
+
     public static void receber(ChoqueFxPayload p) {
+        if (!logou) { logou = true; RPTagMod.LOGGER.info("RP Tag: primeiro choque do bastão recebido (tipo {}) — desenhando raios", p.tipo()); }
         long agora = System.currentTimeMillis();
         if (p.tipo() == ChoqueFxPayload.PANCADA) {
             Pancada k = new Pancada();
@@ -61,7 +64,7 @@ public final class ChoqueClient {
         Vec3 cam = e.getCamera().getPosition();
         Matrix4f m = e.getPoseStack().last().pose();
         MultiBufferSource.BufferSource bs = mc.renderBuffers().bufferSource();
-        VertexConsumer vc = bs.getBuffer(RenderType.lightning());
+        VertexConsumer vc = bs.getBuffer(ChoqueRenderType.CHOQUE);
         ChoqueGeometry.Sink s = (x, y, z, c) -> vc.addVertex(m, x, y, z).setColor(c);
 
         Iterator<Map.Entry<Integer, Corpo>> it = CORPOS.entrySet().iterator();
@@ -101,7 +104,7 @@ public final class ChoqueClient {
                             semente * 13 + id, 1f - t / 0.35f, 0.9f);
                 }
         }
-        bs.endBatch(RenderType.lightning());
+        bs.endBatch(ChoqueRenderType.CHOQUE);
     }
 
     private static AABB caixa(Entity ent, float pt) {
