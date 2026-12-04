@@ -27,14 +27,10 @@ public class BastaoItem extends Item {
                 .build();
     }
 
+    // (5.78.27) o choque do golpe saiu daqui: o Chromeware (e outros mods) trocam o ataque vanilla e o hurtEnemy
+    // pode nem ser chamado. Agora é o BastaoLogic.golpe (LivingDamageEvent.Post), que vale para qualquer ataque.
     @Override
-    public boolean hurtEnemy(ItemStack st, LivingEntity alvo, LivingEntity atacante) {
-        if (alvo.level() instanceof ServerLevel lv) {
-            BastaoLogic.fxCorpo(lv, alvo, 12, false);
-            lv.playSound(null, alvo.getX(), alvo.getY() + 1, alvo.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.35f, 1.7f + lv.random.nextFloat() * 0.3f);
-        }
-        return true;
-    }
+    public boolean hurtEnemy(ItemStack st, LivingEntity alvo, LivingEntity atacante) { return true; }
 
     @Override
     public void appendHoverText(ItemStack st, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {

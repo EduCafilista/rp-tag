@@ -60,6 +60,7 @@ public final class BastaoLogic {
 
         List<LivingEntity> alvos = lv.getEntitiesOfClass(LivingEntity.class, sp.getBoundingBox().inflate(raio, 2.0, raio),
                 x -> x != sp && x.isAlive() && !x.isSpectator() && !(x instanceof Player p && p.isCreative())
+                        && !(x instanceof net.minecraft.world.entity.OwnableEntity o && sp.getUUID().equals(o.getOwnerUUID()))
                         && x.distanceToSqr(sp) <= raio * raio);
         int[] ids = new int[Math.min(64, alvos.size())];
         int i = 0;
@@ -72,6 +73,8 @@ public final class BastaoLogic {
         lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.7f, 1.6f);
         lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.2f, 0.9f);
         lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5f, 1.5f);
+        lv.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, sp.getX(), sp.getY() + 0.2, sp.getZ(),
+                60, raio * 0.4, 0.15, raio * 0.4, 0.6);
         enviar(lv, sp, new ChoqueFxPayload(ChoqueFxPayload.PANCADA, sp.getId(), sp.getX(), sp.getY(), sp.getZ(), (float) raio, 14, ids));
     }
 
@@ -90,6 +93,26 @@ public final class BastaoLogic {
     private static void enviar(ServerLevel lv, Entity perto, ChoqueFxPayload p) {
         double a2 = ALCANCE_FX * ALCANCE_FX;
         for (ServerPlayer sp : lv.players()) if (sp.distanceToSqr(perto) < a2) PacketDistributor.sendToPlayer(sp, p);
+    }
+
+    // ================================================================== choque do golpe normal
+    /**
+     * (5.78.27) Golpe corpo a corpo de quem segura o bastão na mão principal = choque no alvo.
+     * Pelo evento de dano (depois de aplicado): funciona mesmo com mods que trocam o ataque vanilla.
+     */
+    @SubscribeEvent
+    public static void golpe(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) {
+        LivingEntity alvo = e.getEntity();
+        if (!(alvo.level() instanceof ServerLevel lv) || e.getNewDamage() <= 0) return;
+        Entity autor = e.getSource().getEntity();
+        if (!(autor instanceof LivingEntity at) || autor != e.getSource().getDirectEntity()) return; // só corpo a corpo
+        if (!at.getMainHandItem().is(Bastao.ITEM.get())) return;
+        fxCorpo(lv, alvo, 14, false);
+        lv.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                alvo.getX(), alvo.getY() + alvo.getBbHeight() * 0.55, alvo.getZ(), 18,
+                alvo.getBbWidth() * 0.45, alvo.getBbHeight() * 0.35, alvo.getBbWidth() * 0.45, 0.25);
+        lv.playSound(null, alvo.getX(), alvo.getY() + 1, alvo.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS,
+                0.35f, 1.7f + lv.random.nextFloat() * 0.3f);
     }
 
     // ================================================================== atordoado: não ataca, não usa itens

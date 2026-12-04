@@ -45,7 +45,7 @@ public final class ChoqueGeometry {
                 xs[i] = px; ys[i] = py; zs[i] = pz;
             }
             int cor = (k % 3 == 0) ? CIANO : ROXO;
-            raio(s, xs, ys, zs, 0.06f, 0.018f, forca, cor);
+            raio(s, xs, ys, zs, 0.10f, 0.028f, forca, cor);
         }
     }
 
@@ -63,7 +63,7 @@ public final class ChoqueGeometry {
             ys[i] = ay + (by - ay) * k + (u(r >>> 12) - 0.5f) * meio;
             zs[i] = az + (bz - az) * k + (u(r >>> 24) - 0.5f) * meio;
         }
-        raio(s, xs, ys, zs, 0.09f, 0.025f, forca, ROXO);
+        raio(s, xs, ys, zs, 0.13f, 0.035f, forca, ROXO);
     }
 
     /** Anel elétrico no chão (centro relativo à câmera), raio atual r, com dentes de raio. */
@@ -96,7 +96,7 @@ public final class ChoqueGeometry {
     // ---------------------------------------------------------------- fita virada para a câmera (origem)
     private static void raio(Sink s, float[] xs, float[] ys, float[] zs, float largBrilho, float largMiolo, float forca, int cor) {
         for (int i = 0; i + 1 < xs.length; i++) {
-            fita(s, xs[i], ys[i], zs[i], xs[i + 1], ys[i + 1], zs[i + 1], largBrilho, argb(0.55f * forca, cor));
+            fita(s, xs[i], ys[i], zs[i], xs[i + 1], ys[i + 1], zs[i + 1], largBrilho, argb(0.8f * forca, cor));
             fita(s, xs[i], ys[i], zs[i], xs[i + 1], ys[i + 1], zs[i + 1], largMiolo, argb(1f * forca, MIOLO));
         }
     }

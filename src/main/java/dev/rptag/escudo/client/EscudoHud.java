@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * (5.78.25) HUD do Escudo Carmesim, no canto de baixo à esquerda: os golpes que o escudo ainda aguenta
- * (9 marcas) e a vida / recarga da Cúpula. Só aparece com o escudo na mão ou com a cúpula ativa.
+ * (9 marcas) e a vida / recarga da Cúpula. Só aparece com o escudo NA MÃO (principal ou secundária).
  */
 public final class EscudoHud {
     private static final int VERMELHO = 0xFFD8263A, APAGADO = 0xFF3A1418, TEXTO = 0xFFF2D6D9, CINZA = 0xFF9A8A8C;
@@ -22,7 +22,7 @@ public final class EscudoHud {
         LocalPlayer p = mc.player;
         if (p == null || mc.options.hideGui) return;
         boolean naMao = EscudoLogic.ehEscudo(p.getMainHandItem()) || EscudoLogic.ehEscudo(p.getOffhandItem());
-        if (!naMao && !EscudoEstado.cupulaAtiva()) return;
+        if (!naMao) return; // (5.78.27) tirou o escudo da mão = o HUD some
         Font font = mc.font;
         int x = 6, y = g.guiHeight() - 34, w = 112, h = 28;
         g.fill(x - 3, y - 3, x + w, y + h - 2, 0x8C000000);

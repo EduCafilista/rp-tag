@@ -71,9 +71,10 @@ public final class ChoqueClient {
             Entity ent = lv.getEntity(en.getKey());
             if (ent == null || agora > c.fim) { it.remove(); continue; }
             if (ent.distanceToSqr(cam) > 64 * 64) continue;
+            if (ent == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) continue; // não tapa a própria visão
             float forca, idade = (agora - c.inicio) / 1000f;
             int n;
-            if (!c.atordoado || idade < 0.6f) { forca = Math.max(0f, 1f - idade / 0.6f) + (c.atordoado ? 0.3f : 0f); n = 6; }
+            if (!c.atordoado || idade < 0.6f) { forca = Math.max(0f, 1f - idade / 0.7f) + (c.atordoado ? 0.3f : 0f); n = 8; }
             else { forca = (semente % 4 == 0) ? 0.9f : 0.22f; n = 3; }     // atordoado: faíscas em rajadas
             AABB b = caixa(ent, pt);
             ChoqueGeometry.corpo(s, (float) (b.minX - cam.x), (float) (b.minY - cam.y), (float) (b.minZ - cam.z),

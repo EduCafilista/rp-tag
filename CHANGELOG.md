@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.78.27 — choque do bastão em qualquer ataque + HUD do escudo só na mão — 2026-12-04
+
+- **Bastão: o choque do golpe normal não aparecia.** Ele saía do `hurtEnemy` do item, e mods que trocam o
+  ataque vanilla (o Chromeware do servidor faz isso) pulam esse gancho. Agora vem do `LivingDamageEvent.Post`
+  (golpe corpo a corpo de quem segura o bastão na mão principal) — vale para qualquer ataque.
+- Choque mais visível: raios mais grossos e brilhantes, 8 por golpe, e faíscas elétricas vanilla
+  (`electric_spark`) saindo do corpo; a pancada da queda também solta faíscas.
+- Em primeira pessoa, os raios do atordoado não desenham em volta da própria câmera (tapavam a visão).
+- A pancada não acerta mais os bichos do próprio dono.
+- **HUD do Escudo Carmesim só aparece com o escudo NA MÃO** (principal ou secundária). Tirou da mão, sumiu —
+  mesmo com a cúpula ativa.
+
 ## 5.78.26 — Bastão Tecnológico + cúpula pode ser atacada de fora — 2026-12-04
 
 - **Cúpula do Escudo Carmesim**: agora dá para bater NELA de fora.
