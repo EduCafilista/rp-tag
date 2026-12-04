@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.78.30 — pancada de choque da queda volta a funcionar — 2026-12-04
+
+- **A pancada do Bastão (cair de mais de 7 blocos) não disparava.** Ela dependia do `LivingFallEvent`, que só
+  existe quando há DANO de queda: no criativo ele nem acontece, e mods que cancelam/amortecem a queda também o
+  pulam. Agora a queda é medida pelo próprio mod: guarda o ponto mais alto enquanto o jogador está no ar com o
+  bastão e, ao tocar o chão, compara a altura. Não conta voando, planando de élitro, na água/lava, montado ou
+  subindo escada.
+- O `LivingFallEvent` ficou só para cortar pela metade o dano de queda de quem segura o bastão.
+
 ## 5.78.29 — raios do bastão aparecem no jogo — 2026-12-04
 
 - **Os raios do Bastão Tecnológico não apareciam no jogo** (só na prévia). Eles eram desenhados com o

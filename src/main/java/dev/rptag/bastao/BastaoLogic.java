@@ -44,19 +44,44 @@ public final class BastaoLogic {
     }
 
     // ================================================================== pancada de choque
+    // (5.78.30) A queda é medida AQUI (ponto mais alto no ar -> chão), e não pelo LivingFallEvent: esse evento nem
+    // acontece no criativo (sem dano de queda) nem quando outro mod cancela/amortece a queda — por isso a
+    // pancada não saía. O LivingFallEvent agora só corta pela metade o dano de queda de quem segura o bastão.
+    private static final Map<UUID, Double> TOPO = new HashMap<>();
+
     @SubscribeEvent
-    public static void queda(LivingFallEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer sp) || e.getDistance() <= QUEDA_MIN || !segura(sp)) return;
+    public static void medirQueda(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) {
+        if (!(e.getEntity() instanceof ServerPlayer sp)) return;
+        if (!segura(sp)) { if (!TOPO.isEmpty()) TOPO.remove(sp.getUUID()); return; }
+        UUID id = sp.getUUID();
+        if (sp.getAbilities().flying || sp.isInWater() || sp.isInLava() || sp.isFallFlying() || sp.isPassenger()
+                || sp.onClimbable() || sp.isSpectator()) { TOPO.remove(id); return; }
+        double y = sp.getY();
+        if (!sp.onGround()) {
+            Double t = TOPO.get(id);
+            if (t == null || y > t) TOPO.put(id, y);
+            return;
+        }
+        Double t = TOPO.remove(id);
+        if (t != null && t - y > QUEDA_MIN) pancada(sp, (float) (t - y));
+    }
+
+    @SubscribeEvent
+    public static void quedaDano(LivingFallEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp && e.getDistance() > QUEDA_MIN && segura(sp))
+            e.setDamageMultiplier(e.getDamageMultiplier() * QUEDA_DANO_PROPRIO);
+    }
+
+    private static void pancada(ServerPlayer sp, float queda) {
         ServerLevel lv = sp.serverLevel();
         long agora = lv.getGameTime();
         Long pronto = PRONTO_EM.get(sp.getUUID());
         if (pronto != null && agora < pronto) return;
         PRONTO_EM.put(sp.getUUID(), agora + RECARGA);
 
-        float extra = e.getDistance() - QUEDA_MIN;
+        float extra = queda - QUEDA_MIN;
         double raio = Math.min(RAIO_MAX, RAIO_BASE + extra * 0.25);
         float dano = Math.min(DANO_MAX, DANO_BASE + extra * 0.6f);
-        e.setDamageMultiplier(e.getDamageMultiplier() * QUEDA_DANO_PROPRIO);
 
         List<LivingEntity> alvos = lv.getEntitiesOfClass(LivingEntity.class, sp.getBoundingBox().inflate(raio, 2.0, raio),
                 x -> x != sp && x.isAlive() && !x.isSpectator() && !(x instanceof Player p && p.isCreative())
@@ -145,6 +170,7 @@ public final class BastaoLogic {
     @SubscribeEvent
     public static void saiu(PlayerEvent.PlayerLoggedOutEvent e) {
         PRONTO_EM.remove(e.getEntity().getUUID());
+        TOPO.remove(e.getEntity().getUUID());
     }
 
     private BastaoLogic() {}
