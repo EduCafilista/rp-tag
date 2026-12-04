@@ -1,5 +1,21 @@
 # Changelog
 
+## 5.78.26 — Bastão Tecnológico + cúpula pode ser atacada de fora — 2026-12-04
+
+- **Cúpula do Escudo Carmesim**: agora dá para bater NELA de fora.
+  - Mobs que querem alguém de dentro param na borda e batem na cúpula 1x por segundo (dano de ataque do mob).
+  - Jogadores de fora: botão esquerdo mirando na cúpula (até ~5 blocos) = golpe com o dano da arma na mão
+    (0,5 s entre golpes; o servidor confere distância e lado).
+  - Continua: quem é de fora não entra; quem estava dentro pode sair e voltar.
+- Novo item **Bastão Tecnológico** (`rptag:bastao_tecnologico`, aba Combate): 7 de dano, velocidade de espada.
+  - Cada golpe: choque — raios roxos/ciano correndo pelo corpo do alvo (0,6 s) + estalo elétrico.
+  - **Pancada de choque**: cair de MAIS de 7 blocos segurando o bastão (qualquer mão) solta um anel elétrico
+    no chão: 6 a 16 de dano (cresce com a altura), raio 4 a 6,5, empurrão e **Atordoado 3 s** em quem foi
+    atingido. Quem cai leva só metade do dano de queda. Recarga de 3 s.
+- Novo efeito **Atordoado** (`rptag:atordoado`, também via `/effect`): não anda, não pula, não ataca corpo a
+  corpo e não usa itens; faíscas no corpo durante o efeito.
+- Visual dos raios 100% em código (`bastao/client/ChoqueGeometry`), prévia em `tools/bastao/Preview.java`.
+
 ## 5.78.25 — Escudo Carmesim (defesa em área + Cúpula) — 2026-12-03
 
 - Novo item **Escudo Carmesim** (`rptag:escudo_carmesim`, aba Combate). Modelo do escudo vanilla com textura

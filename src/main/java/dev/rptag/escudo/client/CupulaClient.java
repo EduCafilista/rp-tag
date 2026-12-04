@@ -96,6 +96,36 @@ public final class CupulaClient {
         if (vc != null) bs.endBatch(CupulaRenderType.CUPULA);
     }
 
+    /**
+     * (5.78.26) Botão esquerdo mirando na cúpula (de fora, sem acertar entidade antes): avisa o servidor.
+     * Raio olho->esfera; só conta se a cúpula está mais perto que o bloco mirado e a até 5 blocos.
+     */
+    @SubscribeEvent
+    public static void clique(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
+        if (!e.isAttack() || CUPULAS.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.hitResult == null || mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.ENTITY) return;
+        Vec3 olho = mc.player.getEyePosition();
+        Vec3 dir = mc.player.getViewVector(1f);
+        double limite = 5.0;
+        if (mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) limite = Math.min(limite, mc.hitResult.getLocation().distanceTo(olho));
+        for (Map.Entry<Integer, Estado> en : CUPULAS.entrySet()) {
+            Estado s = en.getValue();
+            if (s.acabou > 0) continue;
+            double ox = olho.x - s.x, oy = olho.y - s.y, oz = olho.z - s.z;
+            if (ox * ox + oz * oz <= s.raio * s.raio && oy < s.raio) continue;   // está dentro: não bate
+            double b = ox * dir.x + oy * dir.y + oz * dir.z;
+            double c = ox * ox + oy * oy + oz * oz - s.raio * s.raio;
+            double disc = b * b - c;
+            if (disc < 0) continue;
+            double t = -b - Math.sqrt(disc);
+            if (t < 0 || t > limite) continue;
+            if (s.y + (olho.y - s.y) + dir.y * t < s.y - 0.2) continue;          // abaixo do chão da cúpula
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.rptag.escudo.CupulaSocoPayload(en.getKey()));
+            return;
+        }
+    }
+
     @SubscribeEvent
     public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) {
         CUPULAS.clear();

@@ -186,5 +186,9 @@
   "hud.rptag.escudo.quebrado": "Escudo quebrado %ss",
   "hud.rptag.cupula": "Cúpula",
   "hud.rptag.cupula.recarga": "Cúpula %s:%s",
-  "hud.rptag.cupula.pronta": "Cúpula pronta"
+  "hud.rptag.cupula.pronta": "Cúpula pronta",
+  "item.rptag.bastao_tecnologico": "Bastão Tecnológico",
+  "item.rptag.bastao_tecnologico.tip1": "Cada golpe dá um choque no alvo.",
+  "item.rptag.bastao_tecnologico.tip2": "Cair de mais de %s blocos com ele: pancada de choque no chão que atordoa quem estiver perto.",
+  "effect.rptag.atordoado": "Atordoado"
 }

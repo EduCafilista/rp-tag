@@ -63,6 +63,8 @@ public final class EscudoLogic {
         float vida = CUPULA_VIDA;
         final int fim;
         final Set<UUID> dentro = new HashSet<>();
+        /** (5.78.26) mob de fora batendo na cúpula: id da entidade -> próximo tick em que pode bater */
+        final Map<Integer, Integer> mobProx = new HashMap<>();
         Cupula(int id, UUID dono, ResourceKey<Level> dim, Vec3 c, int fim) { this.id = id; this.dono = dono; this.dim = dim; this.c = c; this.fim = fim; }
 
         /** cilindro com teto: 7x7 no chão, até a altura do raio (o visual é a meia-esfera). */
@@ -247,9 +249,52 @@ public final class EscudoLogic {
                 }
                 if (!permitido(c, en)) empurrar(c, en);
             }
+            // (5.78.26) mobs de fora que querem alguém de dentro param na borda e BATEM na cúpula (1x por segundo)
+            if (CUPULAS.containsKey(c.dono)) {
+                for (net.minecraft.world.entity.Mob m : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, caixa.inflate(1.0),
+                        x -> x.isAlive() && x.getTarget() != null && !c.contem(x))) {
+                    if (!c.contem(m.getTarget())) continue;
+                    double hx = m.getX() - c.c.x, hz = m.getZ() - c.c.z;
+                    double borda = CUPULA_RAIO + m.getBbWidth() / 2 + 1.6;
+                    if (hx * hx + hz * hz > borda * borda) continue;
+                    if (!m.getAttributes().hasAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) continue;
+                    Integer prox = c.mobProx.get(m.getId());
+                    if (prox != null && t < prox) continue;
+                    c.mobProx.put(m.getId(), t + 20);
+                    float dano = (float) m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+                    if (dano <= 0) continue;
+                    m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                    m.getLookControl().setLookAt(c.c.x, c.c.y + 1, c.c.z);
+                    levar(c, dano, m.position(), lv);
+                    if (!CUPULAS.containsKey(c.dono)) break;
+                }
+                if (c.mobProx.size() > 64) c.mobProx.clear();
+            }
             if (t % 40 == 0 && CUPULAS.containsKey(c.dono))            // quem chega perto passa a ver
                 enviar(lv, c, new CupulaPayload(CupulaPayload.SYNC, c.id, c.c.x, c.c.y, c.c.z, CUPULA_RAIO, c.vida, CUPULA_VIDA, 0, 0, 0));
         }
+    }
+
+    /**
+     * (5.78.26) Jogador de FORA bateu (botão esquerdo) mirando na cúpula. O cliente só avisa qual cúpula;
+     * o servidor confere tudo: está fora, não é dos de dentro, está perto da borda, 0,5 s entre golpes.
+     * Dano = o dano de ataque do jogador (com a arma na mão).
+     */
+    private static final Map<UUID, Integer> SOCO_PROX = new HashMap<>();
+
+    public static void golpeDeJogador(ServerPlayer sp, int id) {
+        Cupula c = null;
+        for (Cupula x : CUPULAS.values()) if (x.id == id) { c = x; break; }
+        if (c == null || c.dim != sp.level().dimension() || c.contem(sp) || permitido(c, sp)) return;
+        Vec3 olho = sp.getEyePosition();
+        double dist = olho.distanceTo(new Vec3(c.c.x, Math.min(olho.y, c.c.y + CUPULA_RAIO), c.c.z)) - CUPULA_RAIO;
+        if (dist > 5.5) return;
+        int t = agora();
+        Integer prox = SOCO_PROX.get(sp.getUUID());
+        if (prox != null && t < prox) return;
+        SOCO_PROX.put(sp.getUUID(), t + 10);
+        float dano = (float) sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        if (dano > 0) levar(c, dano, sp.position(), sp.serverLevel());
     }
 
     /** Joga para fora da borda (quem não estava dentro não entra). */
@@ -291,6 +336,7 @@ public final class EscudoLogic {
     @SubscribeEvent
     public static void saiu(PlayerEvent.PlayerLoggedOutEvent e) {
         GOLPES.remove(e.getEntity().getUUID());
+        SOCO_PROX.remove(e.getEntity().getUUID());
         // a cúpula do dono acaba no próximo tick (dono offline); a recarga continua valendo
     }
 

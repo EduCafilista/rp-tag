@@ -186,5 +186,9 @@
   "hud.rptag.escudo.quebrado": "Shield broken %ss",
   "hud.rptag.cupula": "Dome",
   "hud.rptag.cupula.recarga": "Dome %s:%s",
-  "hud.rptag.cupula.pronta": "Dome ready"
+  "hud.rptag.cupula.pronta": "Dome ready",
+  "item.rptag.bastao_tecnologico": "Tech Baton",
+  "item.rptag.bastao_tecnologico.tip1": "Every hit shocks the target.",
+  "item.rptag.bastao_tecnologico.tip2": "Fall more than %s blocks holding it: a shock slam that stuns everyone nearby.",
+  "effect.rptag.atordoado": "Stunned"
 }
