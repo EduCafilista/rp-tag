@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="DiscG"
+description='''
+Discos de música personalizados.
+Custom Disc: /discg add <link do YouTube>
+Custom Music Disc: clique com o botão direito e cole um link direto de áudio (título e artista opcionais).
+O mod precisa estar no servidor e em todos os clientes.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.0,22)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Opcional: com o Sophisticated Core (Backpacks / Storage) os discos tocam no upgrade de jukebox
+[[dependencies.${mod_id}]]
+    modId="sophisticatedcore"
+    type="optional"
+    versionRange="[1.4.2,)"
+    ordering="AFTER"
+    side="BOTH"

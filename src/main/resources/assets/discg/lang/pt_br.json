@@ -1,0 +1,12 @@
+{
+  "item.discg.custom_discg": "Custom Disc",
+  "item.discg.custom_music_disc": "Custom Music Disc",
+  "jukebox_song.discg.silent": "Custom Disc",
+  "screen.discg.configure": "Configurar Custom Music Disc",
+  "screen.discg.title": "Título da música",
+  "screen.discg.artist": "Artista",
+  "screen.discg.url": "Link direto do áudio (http/https)",
+  "screen.discg.save": "Salvar",
+  "screen.discg.cancel": "Cancelar",
+  "screen.discg.hint": "Envie o áudio para um site com link direto (ex.: catbox.moe)."
+}

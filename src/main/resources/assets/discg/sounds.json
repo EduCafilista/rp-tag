@@ -1,0 +1,7 @@
+{
+  "silent": {
+    "sounds": [
+      { "name": "discg:silent", "volume": 0.0 }
+    ]
+  }
+}

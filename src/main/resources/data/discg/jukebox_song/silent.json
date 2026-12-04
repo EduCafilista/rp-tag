@@ -1,0 +1,7 @@
+{
+  "sound_event": { "sound_id": "discg:silent" },
+  "description": { "translate": "jukebox_song.discg.silent" },
+  "length_in_seconds": 31536000.0,
+  "comparator_output": 1
+}
+

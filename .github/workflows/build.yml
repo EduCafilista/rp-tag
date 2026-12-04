@@ -1,0 +1,55 @@
+name: Compilar DiscG
+
+on:
+  push:
+    branches: [discg]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: Conferir o jar
+        run: |
+          JAR=$(ls build/libs/discg-*.jar | grep -v sources | head -1)
+          echo "JAR=$JAR" >> "$GITHUB_ENV"
+          unzip -l "$JAR" > conteudo.txt
+          for f in META-INF/neoforge.mods.toml com/example/discg/DiscG.class com/example/discg/compat/DiscGSophisticated.class \
+                   com/example/discg/client/DiscGClientAudio.class assets/discg/lang/pt_br.json data/discg/recipe/custom_disc.json \
+                   assets/discg/sounds/silent.ogg CHANGELOG.md; do
+            grep -q " $f$" conteudo.txt || { echo "FALTANDO no jar: $f"; exit 1; }
+          done
+          grep -q "META-INF/jarjar/.*xz" conteudo.txt || { echo "FALTANDO no jar: biblioteca xz (Jar-in-Jar)"; exit 1; }
+          if grep -q "net/p3pp3rf1y" conteudo.txt; then echo "ERRO: stub do Sophisticated foi parar dentro do jar"; exit 1; fi
+          echo "Jar OK: $JAR"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discg-jar
+          path: build/libs/discg-*.jar
+
+      - name: Publicar release
+        if: github.ref == 'refs/heads/discg'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: discg-build-${{ github.run_number }}
+          name: DiscG (build ${{ github.run_number }})
+          body: Compilado automaticamente do commit ${{ github.sha }}.
+          files: ${{ env.JAR }}
