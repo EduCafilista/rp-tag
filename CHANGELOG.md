@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.78.28 — raios do bastão de volta ao visual da 5.78.26 — 2026-12-04
+
+- A pedido do dono: os raios voltam a ser os da 5.78.26 (finos, 6 por golpe, 0,6 s) e saem as faíscas vanilla
+  (`electric_spark`) do golpe e da pancada.
+- Continua da 5.78.27: o choque dispara em qualquer golpe (funciona com o Chromeware), HUD do escudo só na mão,
+  raios não tapam a própria câmera em 1ª pessoa, pancada não acerta os bichos do dono.
+
 ## 5.78.27 — choque do bastão em qualquer ataque + HUD do escudo só na mão — 2026-12-04
 
 - **Bastão: o choque do golpe normal não aparecia.** Ele saía do `hurtEnemy` do item, e mods que trocam o

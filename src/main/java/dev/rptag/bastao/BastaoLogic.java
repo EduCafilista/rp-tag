@@ -73,8 +73,6 @@ public final class BastaoLogic {
         lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.7f, 1.6f);
         lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.2f, 0.9f);
         lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5f, 1.5f);
-        lv.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, sp.getX(), sp.getY() + 0.2, sp.getZ(),
-                60, raio * 0.4, 0.15, raio * 0.4, 0.6);
         enviar(lv, sp, new ChoqueFxPayload(ChoqueFxPayload.PANCADA, sp.getId(), sp.getX(), sp.getY(), sp.getZ(), (float) raio, 14, ids));
     }
 
@@ -107,10 +105,7 @@ public final class BastaoLogic {
         Entity autor = e.getSource().getEntity();
         if (!(autor instanceof LivingEntity at) || autor != e.getSource().getDirectEntity()) return; // só corpo a corpo
         if (!at.getMainHandItem().is(Bastao.ITEM.get())) return;
-        fxCorpo(lv, alvo, 14, false);
-        lv.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
-                alvo.getX(), alvo.getY() + alvo.getBbHeight() * 0.55, alvo.getZ(), 18,
-                alvo.getBbWidth() * 0.45, alvo.getBbHeight() * 0.35, alvo.getBbWidth() * 0.45, 0.25);
+        fxCorpo(lv, alvo, 12, false);
         lv.playSound(null, alvo.getX(), alvo.getY() + 1, alvo.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS,
                 0.35f, 1.7f + lv.random.nextFloat() * 0.3f);
     }
