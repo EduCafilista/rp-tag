@@ -1,5 +1,14 @@
 # Changelog — DiscG
 
+## 1.1.9
+- cookies.txt: o DiscG usa só as linhas de cookies do YouTube/Google e ignora linhas quebradas.
+  Antes, um arquivo exportado com cookies de todos os sites (ex.: mediafire) fazia o yt-dlp recusar
+  o arquivo inteiro ("invalid Netscape format cookies file").
+- Mensagem clara no chat quando o cookies.txt está inválido.
+- Spotify: o nome do artista também é buscado no player embutido do Spotify (antes vinha "?" e a
+  busca no YouTube ia só com o nome da música).
+- Só o servidor precisa atualizar (protocolo 4, igual à 1.1.7/1.1.8).
+
 ## 1.1.8
 
 ### Spotify

@@ -64,9 +64,36 @@ public final class DiscGDownloads {
 		return DiscGSettings.dataDir(server).resolve("cookies.txt");
 	}
 
+	/**
+	 * Só as linhas de cookies do YouTube/Google, no formato Netscape (7 campos separados por TAB).
+	 * Assim um cookies.txt exportado com "todos os sites" ou com linhas quebradas não derruba o yt-dlp.
+	 */
+	static List<String> youtubeCookieLines(Path file) throws IOException {
+		List<String> kept = new ArrayList<>();
+		for (String raw : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+			String line = raw.replace("\r", "");
+			if (line.isBlank() || (line.startsWith("#") && !line.startsWith("#HttpOnly_"))) {
+				continue;
+			}
+			String[] f = line.split("\t", -1);
+			if (f.length != 7) {
+				continue;
+			}
+			String domain = f[0].toLowerCase(java.util.Locale.ROOT).replace("#httponly_", "");
+			boolean wanted = domain.endsWith("youtube.com") || domain.endsWith("google.com") || domain.endsWith("youtu.be");
+			if (wanted && f[4].matches("-?\\d+")) {
+				kept.add(line);
+			}
+		}
+		return kept;
+	}
+
 	/** Traduz os erros mais comuns do yt-dlp para uma mensagem que o jogador entende. */
 	static String explain(String log, int exit, boolean hasCookies) {
 		String l = log.toLowerCase(java.util.Locale.ROOT);
+		if (l.contains("invalid netscape format cookies")) {
+			return "o cookies.txt está num formato inválido; exporte de novo só os cookies do YouTube";
+		}
 		if (l.contains("confirm you") && l.contains("not a bot")) {
 			return hasCookies
 				? "o YouTube bloqueou o servidor mesmo com cookies.txt (cookies vencidos? exporte de novo)"
@@ -153,9 +180,17 @@ public final class DiscGDownloads {
 			// Usa uma cópia por download, porque o yt-dlp regrava o arquivo ao terminar.
 			Path cookies = cookiesFile(server);
 			if (Files.isRegularFile(cookies)) {
-				cookieCopy = dir.resolve("cookies-" + id + ".tmp");
-				Files.copy(cookies, cookieCopy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-				cmd.addAll(cmd.size() - 2, List.of("--cookies", cookieCopy.toString()));
+				List<String> kept = youtubeCookieLines(cookies);
+				if (kept.isEmpty()) {
+					DiscG.LOGGER.warn("DiscG: {} não tem nenhum cookie do YouTube válido; baixando sem cookies", cookies.getFileName());
+				} else {
+					cookieCopy = dir.resolve("cookies-" + id + ".tmp");
+					List<String> out = new ArrayList<>();
+					out.add("# Netscape HTTP Cookie File");
+					out.addAll(kept);
+					Files.write(cookieCopy, out, StandardCharsets.UTF_8);
+					cmd.addAll(cmd.size() - 2, List.of("--cookies", cookieCopy.toString()));
+				}
 			}
 
 			Process process = new ProcessBuilder(cmd).redirectErrorStream(true).start();

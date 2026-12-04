@@ -37,6 +37,11 @@ public final class DiscGSpotify {
 	private static final Pattern PAGE_TITLE = Pattern.compile("<title>(.*?)</title>", Pattern.DOTALL);
 	private static final Pattern BY_ARTIST = Pattern.compile("(?:song and lyrics by|song by|música e letra de|canción y letra de)\\s+(.+?)\\s*\\|\\s*Spotify",
 		Pattern.CASE_INSENSITIVE);
+	private static final Pattern[] EMBED_ARTIST = {
+		Pattern.compile("\"artists\"\\s*:\\s*\\[\\s*\\{[^}]*?\"name\"\\s*:\\s*\"([^\"]+)\""),
+		Pattern.compile("\"subtitle\"\\s*:\\s*\"([^\"]+)\""),
+		Pattern.compile("open\\.spotify\\.com/artist/[A-Za-z0-9]{22}[^\"]*\"[^>]*>(?:<[^>]+>)*([^<]+)<")
+	};
 	private static final Pattern OG_DESCRIPTION = Pattern.compile("<meta[^>]+property=\"og:description\"[^>]+content=\"([^\"]*)\"");
 
 	private static final HttpClient HTTP = HttpClient.newBuilder()
@@ -114,6 +119,20 @@ public final class DiscGSpotify {
 					String[] parts = unescape(og.group(1)).split("\\s+·\\s+");
 					if (parts.length >= 2) {
 						artist = parts[0].strip();
+					}
+				}
+			}
+		}
+		if (artist.isBlank()) {
+			// Página do player embutido: o artista aparece no JSON da página ou no link /artist/
+			HttpResponse<String> embed = HTTP.send(request("https://open.spotify.com/embed/track/" + id),
+				HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+			if (embed.statusCode() == 200) {
+				for (Pattern p : EMBED_ARTIST) {
+					Matcher m = p.matcher(embed.body());
+					if (m.find()) {
+						artist = unescape(m.group(1)).strip();
+						break;
 					}
 				}
 			}

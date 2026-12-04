@@ -61,7 +61,7 @@ public final class DiscG {
 					LOGGER.error("DiscG: falha ao ligar a integração com o Sophisticated (versão antiga do Sophisticated Core?)", t);
 				}
 			}
-			LOGGER.info("DiscG 1.1.8 pronto (protocolo {}, Sophisticated: {})", DiscGNet.PROTOCOL, sophisticatedActive ? "sim" : "não");
+			LOGGER.info("DiscG 1.1.9 pronto (protocolo {}, Sophisticated: {})", DiscGNet.PROTOCOL, sophisticatedActive ? "sim" : "não");
 		}));
 
 		IEventBus bus = NeoForge.EVENT_BUS;

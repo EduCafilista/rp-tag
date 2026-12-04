@@ -153,7 +153,7 @@ final class DiscGTools {
 		Files.deleteIfExists(target);
 		HttpRequest request = HttpRequest.newBuilder(URI.create(url))
 			.timeout(Duration.ofMinutes(30))
-			.header("User-Agent", "DiscG-Minecraft-Mod/1.1.8")
+			.header("User-Agent", "DiscG-Minecraft-Mod/1.1.9")
 			.header("Accept", "application/octet-stream")
 			.GET()
 			.build();
