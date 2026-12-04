@@ -178,5 +178,13 @@
   "key.sol.skill": "Habilidade do modo (Z)",
   "msg.sol.cooldown": "Em recarga: %s s",
   "msg.sol.nomode": "Nenhum modo ativo (/modo) e fora da forma de macaco.",
-  "msg.sol.mode_set": "Modo %s aplicado a %s jogador(es)."
+  "msg.sol.mode_set": "Modo %s aplicado a %s jogador(es).",
+  "item.rptag.escudo_carmesim": "Escudo Carmesim",
+  "item.rptag.escudo_carmesim.tip1": "Segure o botão direito: defende você e quem estiver a até 2 blocos (área 5x5). Aguenta 9 golpes.",
+  "item.rptag.escudo_carmesim.tip2": "Agache + botão direito: Cúpula carmesim 7x7 (200 de vida, recarga de 3 min).",
+  "hud.rptag.escudo": "Escudo",
+  "hud.rptag.escudo.quebrado": "Escudo quebrado %ss",
+  "hud.rptag.cupula": "Cúpula",
+  "hud.rptag.cupula.recarga": "Cúpula %s:%s",
+  "hud.rptag.cupula.pronta": "Cúpula pronta"
 }

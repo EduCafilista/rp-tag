@@ -49,7 +49,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RPTagMod {
 
     public static final String MODID = "rptag";
-    public static final String VERSION = "5.78.24";
+    public static final String VERSION = "5.78.25";
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     /** (3.76.0) SONS proprios — o da vida perdida e o ogg da lore (catbox). */
@@ -298,6 +298,8 @@ public final class RPTagMod {
         dev.rptag.relic.Relic.init(modEventBus);
         // (5.78.21) OITAVO SELO + modos Sol/Sculk (/modo, /avisar, tecla Z, Chama Celestial)
         dev.rptag.sol.Sol.init(modEventBus);
+        // (5.78.25) ESCUDO CARMESIM: defesa em área 5x5 (9 golpes) + Cúpula vermelha 7x7 (200 de vida)
+        dev.rptag.escudo.Escudo.init(modEventBus);
         // (5.78.10) config do proprio mod: ligar/desligar a tela de morte
         modContainer.registerConfig(ModConfig.Type.CLIENT, RpConfig.SPEC, "rptag-client.toml");
         // (5.78.10) deixa no log, logo na subida, se existe mod de revive (fica facil de conferir)

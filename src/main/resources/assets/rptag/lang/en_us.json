@@ -178,5 +178,13 @@
   "key.sol.skill": "Mode skill (Z)",
   "msg.sol.cooldown": "On cooldown: %s s",
   "msg.sol.nomode": "No mode active (/modo) and not in monkey form.",
-  "msg.sol.mode_set": "Mode %s applied to %s player(s)."
+  "msg.sol.mode_set": "Mode %s applied to %s player(s).",
+  "item.rptag.escudo_carmesim": "Crimson Shield",
+  "item.rptag.escudo_carmesim.tip1": "Hold right click: protects you and anyone within 2 blocks (5x5 area). Takes 9 hits.",
+  "item.rptag.escudo_carmesim.tip2": "Sneak + right click: 7x7 crimson Dome (200 health, 3 min cooldown).",
+  "hud.rptag.escudo": "Shield",
+  "hud.rptag.escudo.quebrado": "Shield broken %ss",
+  "hud.rptag.cupula": "Dome",
+  "hud.rptag.cupula.recarga": "Dome %s:%s",
+  "hud.rptag.cupula.pronta": "Dome ready"
 }

@@ -1,5 +1,26 @@
 # Changelog
 
+## 5.78.25 — Escudo Carmesim (defesa em área + Cúpula) — 2026-12-03
+
+- Novo item **Escudo Carmesim** (`rptag:escudo_carmesim`, aba Combate). Modelo do escudo vanilla com textura
+  própria em `textures/entity/escudo_carmesim.png` (layout do shield vanilla em 4x) — fácil de trocar por CEM,
+  Wardrobe ou resource pack.
+- **Segurar botão direito**: defende como escudo normal E protege jogadores (e bichos de jogadores) numa área
+  **5x5** em volta. Aguenta **9 golpes** (os próprios e os da área); no 9º "quebra": abaixa e fica **35 s** em
+  recarga (a recarga aparece no hotbar). 10 s sem levar golpe zera a contagem.
+- **Agachar + botão direito**: **Cúpula carmesim 7x7** — quem estava dentro (jogadores e seus bichos) fica
+  protegido; quem é de fora é empurrado para a borda e não entra. Golpes e projéteis vindos de fora batem na
+  cúpula (**200 de vida**). Quebrou (ou o dono saiu / passou de 5 min) → **3 min** de recarga. Com a cúpula
+  em recarga, agachar + botão direito defende normalmente.
+- Visual da cúpula 100% em código (`escudo/client/CupulaGeometry`): véu vermelho com brilho nas bordas, trama
+  de losangos girando, anéis subindo, anel no chão, onda no ponto do golpe, pisca quando fraca, estoura ao
+  quebrar. Render translúcido próprio (`CupulaRenderType`, sem cull e sem gravar profundidade).
+- **HUD** (canto de baixo à esquerda, só com o escudo na mão ou cúpula ativa): 9 marcas dos golpes, vida da
+  cúpula, recarga dela.
+- Otimização: tudo por jogador em memória; os eventos saem na 1ª linha quando não há escudo/cúpula em uso;
+  a malha da esfera é pré-calculada; quem está a mais de 96 blocos não recebe a cúpula.
+- Constantes no topo de `EscudoLogic` (GOLPES_MAX, QUEBRA_RECARGA, CUPULA_VIDA, CUPULA_RAIO, CUPULA_RECARGA...).
+
 ## 5.78.24 — avisos "Eufrates:" e "?????:" — 2026-12-03
 
 - `/rp admin avisar <jogadores> Eufrates: <texto>` — a mesma caixinha do aviso clássico (igual ao `ADM:`),
