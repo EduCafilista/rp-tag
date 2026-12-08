@@ -20,23 +20,26 @@ public final class Stickers {
     public static final ResourceLocation FONT =
             ResourceLocation.fromNamespaceAndPath(RPTagMod.MODID, "stickers");
 
-    /** Quantidade de adesivos (8 x 8 na sprite sheet). */
-    public static final int COUNT = 80;
+    /** Quantidade de adesivos (8 colunas na sprite sheet). (5.78.32) 80 -> 128: atlas cheio (8 x 16). */
+    public static final int COUNT = 128;
 
     /** Primeiro adesivo da pagina FOFA (bichinhos, espaco e magia). */
     public static final int CUTE_FROM = 48;
 
-    /** Paginas do teclado de adesivos: 0 = classicos, 1 = fofos. */
-    public static final int PAGES = 2;
+    /** (5.78.32) Primeiro adesivo da pagina RP & ALIENS (aliens, rostos, fantasia, cassino, bichos). */
+    public static final int RP_FROM = 80;
+
+    /** Paginas do teclado de adesivos: 0 = classicos, 1 = fofos, 2 = RP & aliens. */
+    public static final int PAGES = 3;
 
     /** @return quantos adesivos a pagina pedida tem. */
     public static int pageCount(int page) {
-        return page == 1 ? COUNT - CUTE_FROM : CUTE_FROM;
+        return page == 2 ? COUNT - RP_FROM : page == 1 ? RP_FROM - CUTE_FROM : CUTE_FROM;
     }
 
     /** @return indice GLOBAL do primeiro adesivo da pagina pedida. */
     public static int pageStart(int page) {
-        return page == 1 ? CUTE_FROM : 0;
+        return page == 2 ? RP_FROM : page == 1 ? CUTE_FROM : 0;
     }
 
     /** Glifos dos 48 adesivos (grade 8 x 6 da sprite sheet). */
@@ -63,7 +66,20 @@ public final class Stickers {
             "Sudoro", "Apaixonado", "Olhos de coração", "Festa",
             "100", "Alvo", "Presente", "Chocolate",
             "Bala", "Pirulito", "Cenoura", "Panda",
-            "Dizzy", "Papai Noel", "Fada", "Coelhinho"
+            "Dizzy", "Papai Noel", "Fada", "Coelhinho",
+            // (5.78.32) pagina RP & ALIENS (arte: Noto Emoji, Apache 2.0)
+            "Alien", "Alien de fliperama", "Disco voador", "Robô",
+            "Bola de cristal", "Cometa", "Olho grego", "Vela",
+            "Rindo de chorar", "Pensando", "Óculos escuros", "Gritando",
+            "Diabinho", "Anjinho", "Palhaço", "Caveira",
+            "Pidão", "Sorrisinho", "Silêncio", "Cabeça explodindo",
+            "Revirando os olhos", "Congelando", "Enjoado", "Continência",
+            "Mago", "Vampiro", "Zumbi", "Sereia",
+            "Caixão", "Chave antiga", "Pergaminho", "Arco e flecha",
+            "Machado", "Bomba", "Saco de dinheiro", "Cerveja",
+            "Coringa", "Caça-níquel", "Lobo", "Morcego",
+            "Aranha", "Cobra", "Coruja", "Rosa",
+            "Atenção", "Floco de neve", "Troféu", "Joinha"
     };
 
     static {

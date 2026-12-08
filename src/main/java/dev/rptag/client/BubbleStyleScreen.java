@@ -268,7 +268,7 @@ public class BubbleStyleScreen extends Screen {
         }
         // (3.28.0) ARTE HD: quad direto do atlas NOTO 128px (Android de verdade)
         float u0 = (idx % 8) / 8.0F;
-        float v0 = (idx / 8) / 16.0F; // atlas 1024x2048 POT (10 fileiras usadas)
+        float v0 = (idx / 8) / 16.0F; // atlas 1024x2048 POT (5.78.32: as 16 fileiras usadas)
         Matrix4f m = g.pose().last().pose();
         VertexConsumer buf = Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(HI_TYPE);
         float x2 = x + 16.0F * scale;
@@ -647,9 +647,10 @@ public class BubbleStyleScreen extends Screen {
         }
 
         if (showKeyboard) {
-            addRenderableWidget(new GlassButton(kbPage == 0 ? "✨ Fofos ▶" : "◀ Clássicos",
+            // (5.78.32) 3 paginas: Classicos -> Fofos -> RP & Aliens -> Classicos
+            addRenderableWidget(new GlassButton(kbPage == 0 ? "✨ Fofos ▶" : kbPage == 1 ? "✦ RP & Aliens ▶" : "◀ Clássicos",
                     px + PANEL_W - 96, py + 14, 88, 16, 0xFFB07FE8, b -> {
-                        kbPage = kbPage == 0 ? 1 : 0;
+                        kbPage = (kbPage + 1) % Stickers.PAGES;
                         rebuildWidgets();
                     }));
             // GRADE = BOTÕES VANILLA (o caminho mais à prova de cliente que existe)
@@ -707,7 +708,7 @@ public class BubbleStyleScreen extends Screen {
                             ? lastBorda : BubbleStyle.NO_BORDER);
                     b.setMessage(bordaToggleLabel());
                 }));
-        addRenderableWidget(new GlassButton("✦ Adesivos (80)", px + 8, py + ROW_BTN4, 124, 18,
+        addRenderableWidget(new GlassButton("✦ Adesivos (" + Stickers.COUNT + ")", px + 8, py + ROW_BTN4, 124, 18,
                 0xFFE58ACC, b -> {
                     showKeyboard = true;
                     rebuildWidgets();
@@ -1617,12 +1618,12 @@ public class BubbleStyleScreen extends Screen {
     }
 
     /**
-     * Teclado: 2 PAGINAS — Classicos (48) e Fofos (16) — com a ARTE de cada
+     * Teclado: 3 PAGINAS — Classicos (48), Fofos (32) e RP & Aliens (48) — com a ARTE de cada
      * adesivo (16x16) + numero de fallback; NOME no rodape da grade e no
      * tooltip. O titulo do painel fica sozinho no topo (sem sobreposicao).
      */
 private void renderKeyboard(GuiGraphics g, int mouseX, int mouseY) {
-        String titulo = kbPage == 0 ? "Página 1/2 — Clássicos" : "Página 2/2 — Fofos ✨";
+        String titulo = kbPage == 0 ? "Página 1/3 — Clássicos" : kbPage == 1 ? "Página 2/3 — Fofos ✨" : "Página 3/3 — RP & Aliens";
         g.drawString(this.font, titulo, px + 8, py + 18, OURO, true);
         // CARTAO DE TESTE: "█" colorido (unifont, o mesmo das paletas ●) + coracao
         // desenhado pela fonte de emoji. Tudo que aparecer aqui, os emojis abaixo

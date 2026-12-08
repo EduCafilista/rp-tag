@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.78.32 — 48 adesivos novos (página RP & Aliens) — 2026-12-08
+
+- Adesivos/emotes: **80 → 128**. Nova página no teclado do /balao: **"Página 3/3 — RP & Aliens"** (o botão do
+  topo agora passa Clássicos → Fofos → RP & Aliens → Clássicos). Também valem no chat (fonte `rptag:stickers`).
+  - Aliens e espaço: alien, alien de fliperama, disco voador, robô, bola de cristal, cometa, olho grego, vela.
+  - Rostos: rindo de chorar, pensando, óculos escuros, gritando, diabinho, anjinho, palhaço, caveira, pidão,
+    sorrisinho, silêncio, cabeça explodindo, revirando os olhos, congelando, enjoado, continência.
+  - Fantasia: mago, vampiro, zumbi, sereia, caixão, chave antiga, pergaminho, arco e flecha.
+  - Itens/cassino: machado, bomba, saco de dinheiro, cerveja, coringa, caça-níquel.
+  - Bichos/natureza: lobo, morcego, aranha, cobra, coruja, rosa.
+  - Símbolos: atenção, floco de neve, troféu, joinha.
+- Arte no mesmo estilo dos atuais: **Noto Emoji** (Google, Apache 2.0 — licença em
+  `textures/gui/NOTO_EMOJI_LICENSE.txt`), 128 px no atlas HD e reduzida para 16 px no atlas do chat (LANCZOS,
+  igual aos antigos). O atlas agora está cheio (8 x 16 = 128); passar disso exige dobrar a altura das folhas.
+
 ## 5.78.31 — título colorido (arco-íris) + menu do /balao com mais cores — 2026-12-08
 
 - **`/titulo cor <jogadores> colorido`** (também `arcoiris`, `rainbow`): título + NOME + título pessoal em
