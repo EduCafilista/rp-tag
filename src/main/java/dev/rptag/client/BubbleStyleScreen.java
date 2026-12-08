@@ -172,6 +172,42 @@ public class BubbleStyleScreen extends Screen {
     private int kbX, kbY;
     private int swSlotW; // largura de um "● " na paleta (calculado no init)
 
+    // (5.78.31) PALETA GRANDE: o "+" no fim de cada fileira abre 98 cores (14 tons x 6 intensidades + cinzas)
+    private char paletaAberta = 0;          // 0 = fechada · 'D' dentro · 'B' borda · 'L' letra
+    private int mouseXAtual, mouseYAtual;   // para o realce das cores (render sem mouse)
+    private static final int PG_COLS = 14, PG_CELL = 17;
+    private static final int[] PALETA_GRANDE = criarPaletaGrande();
+
+    private static int[] criarPaletaGrande() {
+        float[] tons = {0, 15, 30, 45, 58, 85, 120, 155, 180, 200, 220, 250, 280, 320};
+        float[][] niveis = {{0.28f, 1f}, {0.52f, 1f}, {0.85f, 1f}, {0.90f, 0.78f}, {0.90f, 0.55f}, {0.85f, 0.32f}};
+        int[] out = new int[PG_COLS * (niveis.length + 1)];
+        int k = 0;
+        for (float[] nv : niveis)
+            for (float t : tons) out[k++] = hsvRgb(t / 360f, nv[0], nv[1]);
+        for (int i = 0; i < PG_COLS; i++) { // cinzas do branco ao preto
+            int v = Math.round(255 * (1f - i / (float) (PG_COLS - 1)));
+            out[k++] = (v << 16) | (v << 8) | v;
+        }
+        return out;
+    }
+
+    private static int hsvRgb(float h, float s, float v) {
+        float hf = (h - (float) Math.floor(h)) * 6f;
+        int i = (int) hf;
+        float f = hf - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+        float r, g, b;
+        switch (i) {
+            case 0 -> { r = v; g = t; b = p; }
+            case 1 -> { r = q; g = v; b = p; }
+            case 2 -> { r = p; g = v; b = t; }
+            case 3 -> { r = p; g = q; b = v; }
+            case 4 -> { r = t; g = p; b = v; }
+            default -> { r = v; g = p; b = q; }
+        }
+        return (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
+    }
+
     // geometria da pilula da simulacao (pra posicionar o adesivo e as zonas)
     private int simX0, simY, simW, simH;
     /** (3.66.0) caixinhas de X dos emojis da DIREITA da previa
@@ -361,18 +397,124 @@ public class BubbleStyleScreen extends Screen {
     /** Fileira de paleta: "Rótulo  ● ● ● ..." + "▼" no selecionado. */
     private void drawSwatchRow(GuiGraphics g, int y, String label, int[] sw, int selected) {
         g.drawString(this.font, label, px + 12, y + 1, OURO, true);
-        MutableComponent row = Component.empty();
-        for (int c : sw) {
-            row.append(dot(c));
-        }
         int x0 = px + SW_X;
-        g.drawString(this.font, row, x0, y, 0xFFFFFFFF, true);
-        if (selected >= 0) {
-            int i = indexOf(sw, selected);
-            if (i >= 0) {
-                g.drawString(this.font, "▼", x0 + i * swSlotW + 3, y - 8, 0xFFFFFFFF, false);
+        drawSwatches(g, x0, y, sw, selected);
+        char qual = label.startsWith("Dentro") ? 'D' : 'B';
+        drawMaisCores(g, x0 + sw.length * swSlotW, y, qual, selected >= 0 && indexOf(sw, selected) < 0 ? selected : -1);
+    }
+
+    /**
+     * (5.78.31) As cores viraram quadradinhos (antes: "●" de texto): contorno de tinta, reflexo em cima,
+     * realce branco ao passar o mouse e ANEL branco no escolhido (no lugar do "▼"). Mesma posição/largura
+     * de antes ({@code swSlotW}), então o clique continua igual.
+     */
+    private void drawSwatches(GuiGraphics g, int x0, int y, int[] sw, int selected) {
+        int lado = Math.max(6, Math.min(8, swSlotW - 2));
+        int sel = selected >= 0 ? indexOf(sw, selected) : -1;
+        for (int i = 0; i < sw.length; i++) {
+            int x = x0 + i * swSlotW;
+            boolean hover = mouseXAtual >= x - 1 && mouseXAtual < x + lado + 1 && mouseYAtual >= y - 1 && mouseYAtual < y + lado + 2;
+            quadradinho(g, x, y + (hover ? 0 : 1), lado, sw[i], i == sel, hover);
+        }
+    }
+
+    private void quadradinho(GuiGraphics g, int x, int y, int lado, int rgb, boolean escolhido, boolean hover) {
+        if (escolhido) {
+            g.fill(x - 2, y - 2, x + lado + 2, y + lado + 2, 0xFFFFFFFF);  // anel branco
+            g.fill(x - 1, y - 1, x + lado + 1, y + lado + 1, TINTA);
+        } else {
+            g.fill(x - 1, y - 1, x + lado + 1, y + lado + 1, hover ? 0xFFFFFFFF : TINTA);
+        }
+        g.fill(x, y, x + lado, y + lado, 0xFF000000 | rgb);
+        g.fill(x, y, x + lado, y + 1, 0x55FFFFFF);                        // reflexo em cima
+        g.fill(x, y + lado - 1, x + lado, y + lado, 0x33000000);           // sombra embaixo
+    }
+
+    /** O "+" que abre a paleta grande. Se a cor escolhida não está na fileira, ele fica pintado com ela. */
+    private void drawMaisCores(GuiGraphics g, int x, int y, char qual, int corFora) {
+        x += 1;
+        int lado = 9;
+        boolean hover = mouseXAtual >= x - 1 && mouseXAtual < x + lado + 1 && mouseYAtual >= y - 1 && mouseYAtual < y + lado + 1;
+        g.fill(x - 1, y - 1, x + lado + 1, y + lado + 1, hover || paletaAberta == qual ? 0xFFFFFFFF : OURO_VIVO);
+        g.fill(x, y, x + lado, y + lado, corFora >= 0 ? 0xFF000000 | corFora : PLACA_BG);
+        int cruz = corFora >= 0 && luminosa(corFora) ? 0xFF171B26 : 0xFFFFE6A8;
+        g.fill(x + 2, y + 4, x + lado - 2, y + 5, cruz);
+        g.fill(x + 4, y + 2, x + 5, y + lado - 2, cruz);
+    }
+
+    private static boolean luminosa(int rgb) {
+        return (0.299 * ((rgb >> 16) & 255) + 0.587 * ((rgb >> 8) & 255) + 0.114 * (rgb & 255)) > 150;
+    }
+
+    /** x de cada "+" (mesma conta do desenho), para o clique. */
+    private int maisX(char qual) {
+        int x0 = px + SW_X;
+        return 1 + switch (qual) {
+            case 'D' -> x0 + SW_IN.length * swSlotW;
+            case 'B' -> x0 + SW_BD.length * swSlotW;
+            default -> x0 + swSlotW * 4 + TEXT_SW.length * swSlotW;
+        };
+    }
+
+    private int maisY(char qual) {
+        return py + (qual == 'D' ? ROW_DENTRO : qual == 'B' ? ROW_BORDA : ROW_LETRA);
+    }
+
+    // ---------------------------------------------------------------- paleta grande
+    private int pgX() { return px + (PANEL_W - PG_COLS * PG_CELL) / 2; }
+    private int pgY() { return py + 64; }
+    private int pgLinhas() { return PALETA_GRANDE.length / PG_COLS; }
+
+    private int corAtual(char qual) {
+        return switch (qual) {
+            case 'D' -> style.colorRGB();
+            case 'B' -> style.borderRGB();
+            default -> style.textColorRGB();
+        };
+    }
+
+    private void renderPaletaGrande(GuiGraphics g, int mouseX, int mouseY) {
+        int gx = pgX(), gy = pgY(), gw = PG_COLS * PG_CELL, gh = pgLinhas() * PG_CELL;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400); // por cima dos botões
+        g.fill(px, py, px + PANEL_W, py + PANEL_H, 0x99000000);           // escurece o menu atrás
+        plate(g, gx - 8, gy - 20, gw + 16, gh + 40,
+                "\u25cf Mais cores \u2014 " + (paletaAberta == 'D' ? "Dentro" : paletaAberta == 'B' ? "Borda" : "Letra"));
+        int atual = corAtual(paletaAberta), hoverCor = -1;
+        for (int i = 0; i < PALETA_GRANDE.length; i++) {
+            int x = gx + (i % PG_COLS) * PG_CELL + 2, y = gy + (i / PG_COLS) * PG_CELL + 2;
+            int lado = PG_CELL - 5;
+            boolean hover = mouseX >= x - 1 && mouseX < x + lado + 1 && mouseY >= y - 1 && mouseY < y + lado + 1;
+            if (hover) hoverCor = PALETA_GRANDE[i];
+            quadradinho(g, x, y, lado, PALETA_GRANDE[i], PALETA_GRANDE[i] == atual, hover);
+        }
+        int ry = gy + gh + 5;
+        if (hoverCor >= 0) {
+            quadradinho(g, gx + 2, ry, 9, hoverCor, false, false);
+            g.drawString(this.font, String.format("#%06X", hoverCor), gx + 16, ry + 1, TEXTO_CLARO, true);
+        } else {
+            g.drawString(this.font, "Clique numa cor \u2022 ESC ou fora fecha", gx + 2, ry + 1, CINZA, false);
+        }
+        g.pose().popPose();
+    }
+
+    /** @return true se o clique foi tratado pela paleta grande (aberta = ela "come" todos os cliques). */
+    private boolean cliquePaletaGrande(double mx, double my, int button) {
+        if (paletaAberta == 0) return false;
+        int gx = pgX(), gy = pgY();
+        if (button == 0 && mx >= gx && my >= gy && mx < gx + PG_COLS * PG_CELL && my < gy + pgLinhas() * PG_CELL) {
+            int i = (int) ((my - gy) / PG_CELL) * PG_COLS + (int) ((mx - gx) / PG_CELL);
+            if (i >= 0 && i < PALETA_GRANDE.length) {
+                int c = PALETA_GRANDE[i];
+                switch (paletaAberta) {
+                    case 'D' -> style = withColor(c);
+                    case 'B' -> { lastBorda = c; style = withBorder(c); }
+                    default -> style = withText(c);
+                }
             }
         }
+        paletaAberta = 0;
+        return true;
     }
 
     private static int indexOf(int[] arr, int v) {
@@ -766,6 +908,8 @@ public class BubbleStyleScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        mouseXAtual = paletaAberta != 0 ? -1000 : mouseX; // (5.78.31) realce das cores
+        mouseYAtual = paletaAberta != 0 ? -1000 : mouseY;
         // (3.68.0) FUNDO EMBACADO: blur vanilla do mundo + galaxia por cima
         // (o "quadrado com fundo embaçado" pedido). Sem mundo — ou se o
         // blur falhar num shader exotico — usa o fundo opaco de sempre.
@@ -818,6 +962,9 @@ public class BubbleStyleScreen extends Screen {
         }
         if (showKeyboard) {
             renderKeyboard(g, mouseX, mouseY);
+        }
+        if (paletaAberta != 0 && !showKeyboard) {
+            renderPaletaGrande(g, mouseX, mouseY); // (5.78.31)
         }
         if (!showKeyboard) {
             int st = Mth.clamp(style.borderStyle(), 0, BubbleStyle.BORDER_STYLE_COUNT - 1);
@@ -1326,9 +1473,12 @@ public class BubbleStyleScreen extends Screen {
                 style.borderRGB() >= 0 ? style.borderRGB() : -1);
         String note = style.borderRGB() == BubbleStyle.NO_BORDER ? "sem"
                 : (style.borderRGB() == BubbleStyle.AUTO_BORDER ? "auto" : "");
-        if (!note.isEmpty()) {
-            g.drawString(this.font, "(" + note + ")", px + SW_X + 12 * swSlotW + 2,
-                    py + ROW_BORDA + 1, CINZA, false);
+        if (!note.isEmpty()) { // (5.78.31) antes ficava POR CIMA das cores; agora embaixo do rótulo
+            g.pose().pushPose();
+            g.pose().translate(px + 13, py + ROW_BORDA + 9.5f, 0);
+            g.pose().scale(0.6f, 0.6f, 1f);
+            g.drawString(this.font, "(" + note + ")", 0, 0, CINZA, false);
+            g.pose().popPose();
         }
         // LETRA: "Auto" + 8 cores
         int ly = py + ROW_LETRA;
@@ -1339,18 +1489,10 @@ public class BubbleStyleScreen extends Screen {
         if (auto) {
             g.drawString(this.font, "\u25bc", px + SW_X + 12, ly - 9, VERDE_OK, false);
         }
-        MutableComponent row = Component.empty();
-        for (int c : TEXT_SW) {
-            row.append(dot(c));
-        }
-        g.drawString(this.font, row, px + SW_X + swSlotW * 4, ly, 0xFFFFFFFF, true);
-        if (!auto && style.textColorRGB() >= 0) {
-            int i = indexOf(TEXT_SW, style.textColorRGB());
-            if (i >= 0) {
-                g.drawString(this.font, "\u25bc", px + SW_X + swSlotW * 4 + i * swSlotW + 3,
-                        ly - 9, 0xFFFFFFFF, false);
-            }
-        }
+        int corLetra = !auto && style.textColorRGB() >= 0 ? style.textColorRGB() : -1;
+        drawSwatches(g, px + SW_X + swSlotW * 4, ly, TEXT_SW, corLetra);
+        drawMaisCores(g, px + SW_X + swSlotW * 4 + TEXT_SW.length * swSlotW, ly, 'L',
+                corLetra >= 0 && indexOf(TEXT_SW, corLetra) < 0 ? corLetra : -1);
         plate(g, px + 4, py + 168, PANEL_W - 8, 50, "\u25cf Moldura"); // (3.51.1) 2 fileiras
         // ICONE da moldura ativa (vede de relance qual esta escolhida)
         int stIc = Mth.clamp(Math.max(0, style.borderStyle()), 0, 5);
@@ -1559,6 +1701,18 @@ private void renderKeyboard(GuiGraphics g, int mouseX, int mouseY) {
     }
 
     private boolean cliqueInterno(double mx, double my, int button) {
+        if (cliquePaletaGrande(mx, my, button)) { // (5.78.31) aberta = ela trata o clique
+            return true;
+        }
+        if (button == 0 && !showKeyboard && holdingSticker == null) {
+            for (char q : new char[]{'D', 'B', 'L'}) {
+                int x = maisX(q), y = maisY(q);
+                if (mx >= x - 1 && mx < x + 10 && my >= y - 1 && my < y + 10) {
+                    paletaAberta = q;
+                    return true;
+                }
+            }
+        }
         if (button == 0 && showKeyboard) {
             int idx = stickerAt(mx, my);
             if (idx >= 0) {
@@ -1714,6 +1868,10 @@ private void renderKeyboard(GuiGraphics g, int mouseX, int mouseY) {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256) { // ESC
+            if (paletaAberta != 0) { // (5.78.31) fecha só a paleta grande
+                paletaAberta = 0;
+                return true;
+            }
             if (holdingSticker != null) {
                 holdingSticker = null;
                 return true;

@@ -24,7 +24,8 @@ public final class ClientTitulos {
 
         public boolean vazio() {
             return (etiqueta == null || etiqueta.isEmpty())
-                    && (personalizado == null || personalizado.isEmpty());
+                    && (personalizado == null || personalizado.isEmpty())
+                    && !dev.rptag.TituloEstilo.colorido(cor);
         }
     }
 
@@ -63,7 +64,9 @@ public final class ClientTitulos {
             // (5.78.9) anti-duplicação: se outro mod (ex.: Hidden Names sem animação) preservou o
             // displayName que já trazia o título, não empilha [Classe] [Classe] Nome.
             if (dev.rptag.HiddenNamesCompat.jaTemTitulo(nome, t.etiqueta(), t.personalizado())) {
-                return nome;
+                // (5.78.31) já veio montado do servidor: se é colorido, só re-anima as cores
+                return dev.rptag.TituloEstilo.colorido(t.cor())
+                        ? dev.rptag.TituloEstilo.arcoIris(nome, dev.rptag.TituloEstilo.faseAgora()) : nome;
             }
             MutableComponent out = Component.empty();
             if (!t.etiqueta().isEmpty()) {
@@ -75,7 +78,17 @@ public final class ClientTitulos {
             out.append(nome);
             if (!t.personalizado().isEmpty()) {
                 // (5.9.0) cor do título pessoal escolhida no /titulo cor pessoal
-                out.append(dev.rptag.TituloEstilo.pessoal(t.personalizado(), t.corPessoal()));
+                MutableComponent pes = dev.rptag.TituloEstilo.pessoal(t.personalizado(), t.corPessoal());
+                // (5.78.31) só o pessoal colorido: anima só ele
+                if (!dev.rptag.TituloEstilo.colorido(t.cor()) && dev.rptag.TituloEstilo.colorido(t.corPessoal())) {
+                    pes = dev.rptag.TituloEstilo.arcoIris(pes, dev.rptag.TituloEstilo.faseAgora() + 0.5f);
+                }
+                out.append(pes);
+            }
+            // (5.78.31) colorido: título + NOME + pessoal em arco-íris ANIMADO (TAB e nome acima da cabeça
+            // chamam isto a cada quadro, então a cor anda sozinha, sem pacote nenhum)
+            if (dev.rptag.TituloEstilo.colorido(t.cor())) {
+                return dev.rptag.TituloEstilo.arcoIris(out, dev.rptag.TituloEstilo.faseAgora());
             }
             return out;
         } catch (Throwable erro) {

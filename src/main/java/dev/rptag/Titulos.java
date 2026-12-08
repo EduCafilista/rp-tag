@@ -139,6 +139,11 @@ public final class Titulos {
             return null;
         }
         String t = texto.trim().toLowerCase(java.util.Locale.ROOT);
+        // (5.78.31) arco-íris animado
+        if (t.equals("colorido") || t.equals("arcoiris") || t.equals("arco-iris") || t.equals("arco-íris")
+                || t.equals("rainbow")) {
+            return TituloEstilo.COLORIDO;
+        }
         if (t.startsWith("#")) {
             t = t.substring(1);
         }
@@ -220,7 +225,8 @@ public final class Titulos {
         }
 
         public boolean vazio() {
-            return etiqueta.isEmpty() && personalizado.isEmpty();
+            // (5.78.31) só o arco-íris (sem etiqueta) também conta: pinta o NOME
+            return etiqueta.isEmpty() && personalizado.isEmpty() && !TituloEstilo.colorido(cor);
         }
 
         public net.minecraft.nbt.CompoundTag save() {
@@ -398,6 +404,10 @@ public final class Titulos {
                 // (5.9.0) a cor dele agora também é escolhida: /titulo cor pessoal
                 // (5.10.1) em itálico, com o mesmo gradiente
                 out.append(TituloEstilo.pessoal(t.personalizado(), t.corPessoal()));
+            }
+            // (5.78.31) colorido: título + NOME (também o do Hidden Names) + pessoal em arco-íris (fixo no chat)
+            if (TituloEstilo.colorido(t.cor())) {
+                return TituloEstilo.arcoIris(out, 0f);
             }
             return out;
         } catch (Throwable erro) {

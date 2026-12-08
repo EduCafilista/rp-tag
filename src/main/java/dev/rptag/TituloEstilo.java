@@ -40,11 +40,92 @@ public final class TituloEstilo {
     private TituloEstilo() {
     }
 
+    // ================================================================= (5.78.31) ARCO-ÍRIS
+    /**
+     * Cor especial "colorido" ({@code /titulo cor <jogadores> colorido}). Fica fora da faixa RGB (0..0xFFFFFF)
+     * para nunca colidir com uma cor de verdade; NUNCA passe este valor para {@code TextColor.fromRgb}.
+     * Na etiqueta: título + NOME (inclusive o do Hidden Names) + título pessoal em arco-íris — animado no
+     * TAB e no nome acima da cabeça (o cliente redesenha a cada quadro), fixo no chat.
+     */
+    public static final int COLORIDO = 0x1000000;
+
+    public static boolean colorido(int cor) {
+        return cor == COLORIDO;
+    }
+
+    /** Fase da animação (0..1): uma volta a cada 2,4 s. No servidor (chat) é sempre 0. */
+    public static float faseAgora() {
+        return (System.currentTimeMillis() % 2400L) / 2400f;
+    }
+
+    /**
+     * Repinta o texto letra por letra com as cores do arco-íris (mantém negrito/itálico/hover).
+     * Pula a tag de RP (● ʀᴘ / ○ ᴏꜰꜰ ʀᴘ), que tem cor própria. Colchetes ficam mais suaves.
+     */
+    public static MutableComponent arcoIris(Component c, float fase) {
+        MutableComponent out = Component.empty();
+        if (c == null) {
+            return out;
+        }
+        final int[] idx = {0};
+        c.visit((style, texto) -> {
+            if (texto.isEmpty()) {
+                return java.util.Optional.empty();
+            }
+            if (ehTagRp(texto)) {
+                out.append(Component.literal(texto).withStyle(style));
+                return java.util.Optional.empty();
+            }
+            texto.codePoints().forEach(cp -> {
+                String ch = new String(Character.toChars(cp));
+                if (Character.isWhitespace(cp)) {
+                    out.append(Component.literal(ch).withStyle(style));
+                    return;
+                }
+                boolean colchete = cp == '[' || cp == ']';
+                float h = (idx[0] * 0.075f - fase) % 1f;
+                if (h < 0) {
+                    h += 1f;
+                }
+                int rgb = hsv(h, colchete ? 0.35f : 0.62f, colchete ? 0.82f : 1f);
+                idx[0]++;
+                out.append(Component.literal(ch).withStyle(style.withColor(TextColor.fromRgb(rgb))));
+            });
+            return java.util.Optional.empty();
+        }, Style.EMPTY);
+        return out;
+    }
+
+    private static boolean ehTagRp(String t) {
+        return t.indexOf('\u25CF') >= 0 || t.indexOf('\u25CB') >= 0 || t.indexOf('\u0280') >= 0
+                || t.indexOf('\u1D18') >= 0 || t.indexOf('\uA730') >= 0;
+    }
+
+    static int hsv(float h, float s, float v) {
+        float hf = (h - (float) Math.floor(h)) * 6f;
+        int i = (int) hf;
+        float f = hf - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+        float r, g, b;
+        switch (i) {
+            case 0 -> { r = v; g = t; b = p; }
+            case 1 -> { r = q; g = v; b = p; }
+            case 2 -> { r = p; g = v; b = t; }
+            case 3 -> { r = p; g = q; b = v; }
+            case 4 -> { r = t; g = p; b = v; }
+            default -> { r = v; g = p; b = q; }
+        }
+        return (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
+    }
+
     /** quanto o colchete é apagado em relação à cor (0.55 = 55% do brilho). */
     private static final float COLCHETE = 0.55f;
 
     /** {@code [Chronos]} bonito: colchetes apagados + letras em gradiente e negrito. */
     public static MutableComponent etiqueta(String texto, int cor) {
+        if (colorido(cor)) { // (5.78.31) mesma moldura, letras em arco-íris (fase 0; o cliente anima)
+            return arcoIris(etiqueta(texto, 0xFFFFFF), 0f).withStyle(s -> s.withHoverEvent(new HoverEvent(
+                    HoverEvent.Action.SHOW_TEXT, arcoIris(Component.literal("Classe: " + texto + "  (colorido)"), 0f))));
+        }
         MutableComponent out = Component.empty();
         out.append(colchete("[", cor));
         out.append(gradiente(texto, cor, true, false));
@@ -61,6 +142,9 @@ public final class TituloEstilo {
 
     /** {@code [O Ferreiro]} bonito: espaço na frente, colchetes apagados, itálico em gradiente. */
     public static MutableComponent pessoal(String texto, int cor) {
+        if (colorido(cor)) {
+            return arcoIris(pessoal(texto, 0xFFFFFF), 0.5f);
+        }
         MutableComponent out = Component.empty();
         out.append(Component.literal(" "));
         out.append(colchete("[", cor));

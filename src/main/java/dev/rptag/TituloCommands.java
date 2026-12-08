@@ -122,6 +122,7 @@ public final class TituloCommands {
                         builder.suggest(nome);
                     }
                     builder.suggest("padrao");
+                    builder.suggest("colorido"); // (5.78.31) arco-íris animado
                     return builder.buildFuture();
                 };
         root.then(Commands.literal("cor")
@@ -162,27 +163,23 @@ public final class TituloCommands {
                                     .withStyle(ChatFormatting.GRAY)
                                     .append(t.etiqueta().isEmpty()
                                             ? Component.literal("(nenhuma)").withStyle(ChatFormatting.DARK_GRAY)
-                                            : Component.literal("[" + t.etiqueta() + "]")
-                                                    .withStyle(s -> s.withColor(
-                                                            net.minecraft.network.chat.TextColor.fromRgb(t.cor())))),
+                                            : dev.rptag.TituloEstilo.etiqueta(t.etiqueta(), t.cor())),
                                     false);
                             ctx.getSource().sendSuccess(() -> Component.literal("Título pessoal: ")
                                     .withStyle(ChatFormatting.GRAY)
                                     .append(t.personalizado().isEmpty()
                                             ? Component.literal("(nenhum)").withStyle(ChatFormatting.DARK_GRAY)
-                                            : Component.literal("[" + t.personalizado() + "]")
-                                                    .withStyle(s2 -> s2.withColor(
-                                                            net.minecraft.network.chat.TextColor.fromRgb(t.corPessoal())))),
+                                            : dev.rptag.TituloEstilo.pessoal(t.personalizado(), t.corPessoal())),
                                     false);
                             // (5.9.0) as cores, pro admin ver o que está valendo
                             ctx.getSource().sendSuccess(() -> Component.literal("Cor da etiqueta: ")
                                     .withStyle(ChatFormatting.GRAY)
-                                    .append(Component.literal("#" + String.format("%06X", t.cor())
+                                    .append(Component.literal(nomeCor(t.cor())
                                                     + (t.corDeFabrica() ? " (de fábrica)" : " (escolhida)"))
                                             .withStyle(ChatFormatting.DARK_GRAY)), false);
                             ctx.getSource().sendSuccess(() -> Component.literal("Cor do título pessoal: ")
                                     .withStyle(ChatFormatting.GRAY)
-                                    .append(Component.literal("#" + String.format("%06X", t.corPessoal()))
+                                    .append(Component.literal(nomeCor(t.corPessoal()))
                                             .withStyle(ChatFormatting.DARK_GRAY)), false);
                             return Command.SINGLE_SUCCESS;
                         })));
@@ -231,7 +228,7 @@ public final class TituloCommands {
         Integer rgb = padrao ? null : Titulos.corDeTexto(texto);
         if (!padrao && rgb == null) {
             ctx.getSource().sendFailure(Component.literal(
-                            "Cor desconhecida: \"" + texto + "\". Use ouro, vermelho, ciano, roxo… "
+                            "Cor desconhecida: \"" + texto + "\". Use ouro, vermelho, ciano, roxo, colorido… "
                                     + "ou um HEX (FFD700 ou \"#FFD700\").")
                     .withStyle(ChatFormatting.RED));
             return 0;
@@ -246,7 +243,8 @@ public final class TituloCommands {
                 // na etiqueta, "padrao" = volta pra cor de fábrica da paleta
                 novaCor = padrao ? -1 : rgb;
             }
-            Titulos.Titulo novo = new Titulos.Titulo(atual.etiqueta(), novaCor,
+            // (5.78.31) FIX: o "pessoal" trocava a cor da etiqueta junto; agora cada um muda só a sua
+            Titulos.Titulo novo = new Titulos.Titulo(atual.etiqueta(), pessoal ? atual.cor() : novaCor,
                     atual.personalizado(), pessoal ? novaCor : atual.corPessoal());
             Titulos.definir(server, alvo.getUUID(), novo);
             ctx.getSource().sendSuccess(() -> Component.literal(pessoal
@@ -259,5 +257,10 @@ public final class TituloCommands {
                             Component.literal(alvo.getName().getString()))), false);
         }
         return Command.SINGLE_SUCCESS;
+    }
+
+    /** (5.78.31) "#RRGGBB" ou "colorido (arco-íris)". */
+    private static String nomeCor(int cor) {
+        return dev.rptag.TituloEstilo.colorido(cor) ? "colorido (arco-íris)" : "#" + String.format("%06X", cor & 0xFFFFFF);
     }
 }

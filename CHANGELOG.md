@@ -1,5 +1,23 @@
 # Changelog
 
+## 5.78.31 — título colorido (arco-íris) + menu do /balao com mais cores — 2026-12-08
+
+- **`/titulo cor <jogadores> colorido`** (também `arcoiris`, `rainbow`): título + NOME + título pessoal em
+  arco-íris. **Animado** no TAB e no nome acima da cabeça (o cliente redesenha a cada quadro: nenhum pacote
+  extra), fixo no chat. Vale para o nome do **Hidden Names** também. A tag ● ʀᴘ continua com a cor dela.
+  Funciona mesmo sem etiqueta (só o nome fica colorido). `/titulo cor pessoal <jogadores> colorido` deixa só
+  o título pessoal em arco-íris. `padrao` volta ao normal.
+- FIX: `/titulo cor pessoal` também trocava a cor da etiqueta; agora cada um muda só a sua.
+- `/titulo ver` mostra "colorido (arco-íris)" e o título já com o estilo de verdade.
+- **Menu do /balao**:
+  - as cores viraram quadradinhos (contorno, reflexo, realce ao passar o mouse, anel branco no escolhido no
+    lugar do "▼"); clique continua igual;
+  - botão **"+"** no fim de Dentro / Borda / Letra abre a **paleta grande: 98 cores** (14 tons × 6
+    intensidades + 14 cinzas), com o HEX de cada uma; fecha ao escolher, clicando fora ou com ESC. Se a cor
+    escolhida não está na fileira, o "+" fica pintado com ela;
+  - o "(sem)/(auto)" da borda saiu de cima das cores e foi para baixo do rótulo.
+  - Fundo, painel, botões e o resto do menu: sem mudança.
+
 ## 5.78.30 — pancada de choque da queda volta a funcionar — 2026-12-04
 
 - **A pancada do Bastão (cair de mais de 7 blocos) não disparava.** Ela dependia do `LivingFallEvent`, que só
