@@ -143,11 +143,11 @@
   "msg.rune.cmd_give": "All seven runes given to %s.",
   "msg.rune.cmd_cd": "Cooldowns reset for %s.",
   "screen.rune.crown": "✦ SOLAR CROWN ACTIVE (7/7): +2 Hearts · Fire Immunity · -15% Cooldown ✦",
-  "screen.rune.click_equip": "Click to CONSUME the rune (it's forever!)",
+  "screen.rune.click_equip": "Left or Right Click to socket into the Solar Rune Holder!",
   "screen.rune.right_unequip": "Right Click to unsocket from the Solar Rune Holder",
   "msg.rune.unlocked_equipped": "%s unlocked and socketed into the Solar Rune Holder!",
   "msg.rune.all_researched": "☀ All Seven Constellations of the Sun have revealed themselves to you! ☀",
-  "msg.rune.equipped": "✦ %s was consumed by your soul — it is part of you forever.",
+  "msg.rune.equipped": "%s socketed into the Solar Rune Holder!",
   "msg.rune.unequipped": "%s removed from the Solar Rune Holder.",
   "msg.rune.cmd_kit": "Full kit of the 7 Sun Runes researched and equipped for %s!",
   "msg.rune.cmd_altar": "Sanctuary of the Seven Runes of the Sun built!",
@@ -191,9 +191,9 @@
   "item.rptag.bastao_tecnologico.tip1": "Every hit shocks the target.",
   "item.rptag.bastao_tecnologico.tip2": "Fall more than %s blocks holding it: a shock slam that stuns everyone nearby.",
   "effect.rptag.atordoado": "Stunned",
-  "msg.rune.consumed_locked": "%s was consumed: it can no longer be removed.",
-  "screen.rune.consumed": "✦ Consumed — part of you forever",
-  "hud.rune.consumed.title": "✦ Relic consumed ✦",
-  "hud.rune.consumed.sub": "%s was absorbed by your soul",
-  "hud.rune.consumed.hint": "Its powers stay with you — forever."
+  "msg.rune.put_curios": "%s is a relic: put it in the Curios Rune slot to use it.",
+  "msg.rune.returned": "☀ %s rune(s) returned to your inventory: they are relics now — put them in the Curios Rune slot.",
+  "screen.rune.put_curios": "Put it in the Curios Rune slot to equip",
+  "screen.rune.seal_center": "✦ Eighth Seal — click to unleash Solar Plenitude",
+  "seal.ritual": "Forged at the Hephaestus Forge (tier 3): the 7 runes + Eternal Stella on pedestals, Nether Star in the center."
 }

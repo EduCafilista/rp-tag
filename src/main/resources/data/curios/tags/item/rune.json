@@ -1,4 +1,13 @@
 {
  "replace": false,
- "values": []
+ "values": [
+  "rptag:rune_origin",
+  "rptag:rune_blood",
+  "rptag:rune_pride",
+  "rptag:rune_memory",
+  "rptag:rune_conflict",
+  "rptag:rune_sacrifice",
+  "rptag:rune_eternity",
+  "rptag:seal_eighth"
+ ]
 }

@@ -56,12 +56,19 @@ public final class RuneItem extends Item {
         }
 
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
-            if (!RelicSlots.isEquipped(sp, rune)) {
-                // (5.78.33) consumida para sempre (nao vai para o Curios)
+            if (!RelicSlots.isEquipped(sp, rune) && RelicSlots.hasCurios()) {
+                // (5.78.34) com Curios a runa e uma reliquia: vai no slot de Runas, nao e consumida
+                sp.displayClientMessage(Component.translatable("msg.rune.put_curios",
+                        Component.translatable(rune.key())).withStyle(ChatFormatting.YELLOW), true);
+            } else if (!RelicSlots.isEquipped(sp, rune)) {
+                RelicSlots.setNativeEquipped(sp, rune, true);
                 if (!sp.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                RuneLogic.consumir(sp, rune);
+                level.playSound(null, sp.getX(), sp.getY(), sp.getZ(),
+                        SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0f, 1.25f);
+                sp.displayClientMessage(Component.translatable("msg.rune.equipped",
+                        Component.translatable(rune.key())).withStyle(ChatFormatting.GOLD), true);
             } else if (rune.active) {
                 RuneLogic.activate(sp, rune.ordinal());
             } else {

@@ -40,8 +40,6 @@ public final class RuneFxClient {
     private static final int MAX = 24;
 
     public static void handle(RuneFxPayload p) {
-        // (5.78.33) aviso de runa consumida: sempre aparece (mesmo com efeitos desligados)
-        if (p.kind() == RuneFxPayload.CONSUMED) { RuneConsumidaHud.mostrar(p.rune()); return; }
         if (FxQualidade.desligado()) return;
         if (FX.size() < MAX) FX.add(new Fx(p));
     }

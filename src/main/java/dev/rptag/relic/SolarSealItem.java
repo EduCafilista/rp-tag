@@ -38,5 +38,6 @@ public class SolarSealItem extends Item {
         tip.add(Component.translatable("seal.main").withStyle(ChatFormatting.GOLD));
         tip.add(Component.empty());
         tip.add(Component.translatable("seal.quote").withStyle(ChatFormatting.ITALIC, ChatFormatting.DARK_GRAY));
+        tip.add(Component.translatable("seal.ritual").withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

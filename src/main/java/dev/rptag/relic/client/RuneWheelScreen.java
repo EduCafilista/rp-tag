@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * Roda das Sete Runas do Sol:
  * - Clique Esquerdo (ou teclas 1–7): ativa a runa (ou equipa se estiver na bolsa e já pesquisada!).
- * - Clique Direito num setor: consome a runa da bolsa (5.78.33: consumida e para sempre, nao sai mais).
+ * - Clique Direito num setor: equipa/desequipa a runa do Porta-Runas Solar interno!
  */
 public final class RuneWheelScreen extends Screen {
     private static final float R0 = 52f, R1 = 132f;
@@ -111,6 +111,12 @@ public final class RuneWheelScreen extends Screen {
 
         g.drawCenteredString(font, Component.literal(crown ? "☀ 7/7" : "☀ " + RelicSlots.equippedCount(p) + "/7"),
                 cx, cy - 4, crown ? 0xFFFFAA : 0xFFD84A);
+        // (5.78.34) Oitavo Selo no Curios: clique no centro libera a Plenitude Solar
+        if (temSelo(p)) {
+            boolean hc = dist < R0 - 6;
+            g.drawCenteredString(font, Component.literal(hc ? "§l✦ VIII ✦" : "✦ VIII"), cx, cy + 8, hc ? 0xFFFFFFFF : 0xFFFFC94A);
+            if (hc) g.drawCenteredString(font, Component.translatable("screen.rune.seal_center"), cx, cy + 148, 0xFFE566);
+        }
 
         if (crown) {
             g.drawCenteredString(font, Component.translatable("screen.rune.crown"), cx, 10, 0xFFD84A);
@@ -124,11 +130,11 @@ public final class RuneWheelScreen extends Screen {
             if (s == St.LOCKED) {
                 g.drawCenteredString(font, Component.translatable("msg.rune.notresearched", Component.translatable(r.key())), cx, cy + 171, 0xFF7777);
             } else if (s == St.IN_BAG) {
-                g.drawCenteredString(font, Component.translatable("screen.rune.click_equip"), cx, cy + 171, 0xFFDD66);
+                g.drawCenteredString(font, Component.translatable(RelicSlots.hasCurios() ? "screen.rune.put_curios" : "screen.rune.click_equip"), cx, cy + 171, 0xFFDD66);
             } else if (s == St.MISSING) {
                 g.drawCenteredString(font, Component.translatable("msg.rune.notequipped", Component.translatable(r.key())), cx, cy + 171, 0xAAAAAA);
             } else if (RelicSlots.isEquippedNative(p, r)) {
-                g.drawCenteredString(font, Component.translatable("screen.rune.consumed"), cx, cy + 171, 0xC9A6FF);
+                g.drawCenteredString(font, Component.translatable("screen.rune.right_unequip"), cx, cy + 171, 0x999999);
             }
         } else {
             g.drawCenteredString(font, Component.translatable("screen.rune.hint"), cx, cy + 148, 0xAAAAAA);
@@ -167,8 +173,21 @@ public final class RuneWheelScreen extends Screen {
         onClose();
     }
 
+    private static boolean temSelo(LocalPlayer p) {
+        return RelicSlots.sealEquipped(p) || p.getInventory().contains(new net.minecraft.world.item.ItemStack(dev.rptag.relic.RelicItems.SEAL.get()));
+    }
+
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        LocalPlayer pp = Minecraft.getInstance().player;
+        if (hover < 0 && button == 0 && pp != null && temSelo(pp)) {
+            double ddx = mx - width / 2.0, ddy = my - (height / 2.0 - 8);
+            if (Math.sqrt(ddx * ddx + ddy * ddy) < R0 - 6) {
+                PacketDistributor.sendToServer(new RuneActionPayload(300));
+                onClose();
+                return true;
+            }
+        }
         if (hover >= 0) {
             LocalPlayer p = Minecraft.getInstance().player;
             Rune r = Rune.of(hover);
@@ -178,7 +197,7 @@ public final class RuneWheelScreen extends Screen {
             }
             if (button == 1 && p != null && r != null) {
                 if (RelicSlots.isEquippedNative(p, r)) {
-                    // (5.78.33) consumida: nao sai mais
+                    PacketDistributor.sendToServer(new RuneActionPayload(100 + hover));
                 } else if (hasInInventory(p, r)) {
                     PacketDistributor.sendToServer(new RuneActionPayload(200 + hover));
                 }

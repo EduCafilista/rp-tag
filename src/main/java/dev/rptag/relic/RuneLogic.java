@@ -76,15 +76,27 @@ public final class RuneLogic {
         if (code >= 0 && code < 7) {
             activate(sp, code);
         } else if (code >= 100 && code < 107) {
-            // (5.78.33) runa consumida e para sempre: nao sai mais (nem volta como item)
             Rune r = Rune.of(code - 100);
             if (r != null && RelicSlots.isEquippedNative(sp, r)) {
-                sp.displayClientMessage(Component.translatable("msg.rune.consumed_locked",
+                RelicSlots.setNativeEquipped(sp, r, false);
+                ItemStack back = new ItemStack(r.item());
+                if (!sp.getInventory().add(back)) sp.drop(back, false);
+                sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(),
+                        SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 0.85f);
+                sp.displayClientMessage(Component.translatable("msg.rune.unequipped",
                         Component.translatable(r.key())).withStyle(ChatFormatting.GRAY), true);
             }
+        } else if (code == 300) {
+            // (5.78.34) Oitavo Selo pelo centro da roda: precisa estar no Curios ou na mao/inventario
+            if (RelicSlots.sealEquipped(sp) || sp.getInventory().contains(new ItemStack(RelicItems.SEAL.get()))) plenitude(sp);
         } else if (code >= 200 && code < 207) {
             Rune r = Rune.of(code - 200);
             if (r == null || RelicSlots.isEquipped(sp, r)) return;
+            if (RelicSlots.hasCurios()) {
+                sp.displayClientMessage(Component.translatable("msg.rune.put_curios",
+                        Component.translatable(r.key())).withStyle(ChatFormatting.YELLOW), true);
+                return;
+            }
             for (int slot = 0; slot < sp.getInventory().getContainerSize(); slot++) {
                 ItemStack st = sp.getInventory().getItem(slot);
                 if (Rune.of(st) == r) {
@@ -94,7 +106,11 @@ public final class RuneLogic {
                         return;
                     }
                     if (!sp.getAbilities().instabuild) st.shrink(1);
-                    consumir(sp, r);
+                    RelicSlots.setNativeEquipped(sp, r, true);
+                    sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(),
+                            SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0f, 1.25f);
+                    sp.displayClientMessage(Component.translatable("msg.rune.equipped",
+                            Component.translatable(r.key())).withStyle(ChatFormatting.GOLD), true);
                     return;
                 }
             }
@@ -119,9 +135,9 @@ public final class RuneLogic {
     static final double FX_RANGE = 48.0;
 
     /**
-     * (5.78.33) Efeito preso a um jogador: vai so para quem ENXERGA esse jogador (quem o rastreia) e
-     * esta perto. Em vanish o jogador some do rastreio dos outros, entao so ele mesmo ve o efeito;
-     * invisivel ou espectador idem. Efeito solto no mundo (ent < 0): so quem esta perto.
+     * (5.78.33) Efeito preso a um jogador vai so para quem ENXERGA esse jogador (quem o rastreia):
+     * em vanish ninguem rastreia, entao so ele mesmo ve; invisivel/espectador idem.
+     * Efeito solto no mundo (ent < 0): so quem esta perto.
      */
     private static void fx(ServerLevel lv, int kind, Rune r, Vec3 p, int ent, int life) {
         RuneFxPayload pl = new RuneFxPayload(kind, r.ordinal(), p.x, p.y, p.z, ent, life);
@@ -130,32 +146,11 @@ public final class RuneLogic {
             PacketDistributor.sendToPlayersNear(lv, null, p.x, p.y, p.z, FX_RANGE, pl);
             return;
         }
-        if (dono instanceof ServerPlayer sp && escondido(sp)) {
+        if (dono instanceof ServerPlayer sp && (sp.isSpectator() || sp.isInvisible())) {
             PacketDistributor.sendToPlayer(sp, pl);
             return;
         }
-        // so quem rastreia o dono (vanish = ninguem rastreia) + o proprio; o cliente ainda corta acima de 48 blocos
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(dono, pl);
-    }
-
-    /** Espectador, invisivel (pocao/vanish que usa invisibilidade). */
-    static boolean escondido(ServerPlayer sp) {
-        return sp.isSpectator() || sp.isInvisible();
-    }
-
-    /**
-     * (5.78.33) A runa e CONSUMIDA: entra na alma do jogador para sempre (nao vai para o Curios,
-     * nao cai na morte, /clear nao tira) e continua dando os mesmos efeitos. Aviso na tela so para ele.
-     */
-    static void consumir(ServerPlayer sp, Rune r) {
-        RelicSlots.setNativeEquipped(sp, r, true);
-        ServerLevel lv = sp.serverLevel();
-        lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0f, 1.25f);
-        lv.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 0.7f);
-        fx(lv, RuneFxPayload.BURST, r, sp.position(), sp.getId(), 50);
-        PacketDistributor.sendToPlayer(sp, new RuneFxPayload(RuneFxPayload.CONSUMED, r.ordinal(), 0, 0, 0, -1, 120));
-        sp.displayClientMessage(Component.translatable("msg.rune.equipped",
-                Component.translatable(r.key())).withStyle(ChatFormatting.GOLD), false);
     }
 
     /** Conferência da constelação clicada no cliente. */
@@ -176,20 +171,22 @@ public final class RuneLogic {
         int nextBits = sp.getData(RelicAttachments.RESEARCH.get()) | r.bit();
         sp.setData(RelicAttachments.RESEARCH.get(), nextBits);
 
-        // (5.78.33) desbloqueou = a runa e CONSUMIDA na hora (com ou sem Curios)
-        boolean consumida = false;
-        if (!RelicSlots.isEquippedNative(sp, r)) {
+        // Auto-equipa no Porta-Runas Solar se não tiver Curios instalado e ainda não estiver equipada!
+        boolean autoEquipped = false;
+        if (!RelicSlots.hasCurios() && !RelicSlots.isEquipped(sp, r)) {
+            RelicSlots.setNativeEquipped(sp, r, true);
             if (!sp.getAbilities().instabuild) {
                 if (Rune.of(sp.getMainHandItem()) == r) sp.getMainHandItem().shrink(1);
                 else if (Rune.of(sp.getOffhandItem()) == r) sp.getOffhandItem().shrink(1);
             }
-            consumida = true;
+            autoEquipped = true;
         }
+
+        fx(sp.serverLevel(), RuneFxPayload.BURST, r, sp.position(), sp.getId(), 50);
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(),
                 SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.9f, 1.15f);
-        if (consumida) consumir(sp, r);
-        else fx(sp.serverLevel(), RuneFxPayload.BURST, r, sp.position(), sp.getId(), 50);
-        sp.displayClientMessage(Component.translatable("msg.rune.unlocked",
+        sp.displayClientMessage(Component.translatable(
+                autoEquipped ? "msg.rune.unlocked_equipped" : "msg.rune.unlocked",
                 Component.translatable(r.key())).withStyle(ChatFormatting.GOLD), false);
 
         if ((nextBits & 0x7F) == 0x7F) {
@@ -319,9 +316,11 @@ public final class RuneLogic {
         Long pl = PLEN_UNTIL.get(id);
         if (pl != null && now >= pl) PLEN_UNTIL.remove(id);
 
-        // (5.78.33) runa esquecida no Curios (versao antiga) -> consumida
-        if (sp.tickCount % 20 == 7 && RelicSlots.hasCurios())
-            for (Rune r : RelicSlots.drenarCurios(sp)) consumir(sp, r);
+        // (5.78.34) com Curios nada fica preso na alma: runas do porta-runas interno voltam como item
+        if (sp.tickCount % 20 == 11 && RelicSlots.hasCurios()) {
+            int n = RelicSlots.devolverNativas(sp);
+            if (n > 0) sp.displayClientMessage(Component.translatable("msg.rune.returned", n).withStyle(ChatFormatting.GOLD), false);
+        }
 
         // Sinergia das 7 Runas Pesquisadas e Equipadas: Coroa Solar (+2 corações solares + resistência ao fogo + halo sutil)
         if (sp.tickCount % 20 == 0) {

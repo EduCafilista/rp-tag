@@ -1,0 +1,71 @@
+{
+  "essences": {
+    "aureal": 1777,
+    "blood": 7000,
+    "experience": 1777,
+    "souls": 49
+  },
+  "forge_tier": 3,
+  "inputs": [
+    {
+      "amount": 1,
+      "ingredient": {
+        "item": "rptag:rune_origin"
+      }
+    },
+    {
+      "amount": 1,
+      "ingredient": {
+        "item": "rptag:rune_blood"
+      }
+    },
+    {
+      "amount": 1,
+      "ingredient": {
+        "item": "rptag:rune_pride"
+      }
+    },
+    {
+      "amount": 1,
+      "ingredient": {
+        "item": "rptag:rune_memory"
+      }
+    },
+    {
+      "amount": 1,
+      "ingredient": {
+        "item": "rptag:rune_conflict"
+      }
+    },
+    {
+      "amount": 1,
+      "ingredient": {
+        "item": "rptag:rune_sacrifice"
+      }
+    },
+    {
+      "amount": 1,
+      "ingredient": {
+        "item": "rptag:rune_eternity"
+      }
+    },
+    {
+      "amount": 1,
+      "ingredient": {
+        "item": "forbidden_arcanus:eternal_stella"
+      }
+    }
+  ],
+  "magic_circle": "forbidden_arcanus:create_item",
+  "main_ingredient": {
+    "item": "minecraft:nether_star"
+  },
+  "duration": 900,
+  "result": {
+    "type": "forbidden_arcanus:create_item",
+    "result_item": {
+      "count": 1,
+      "id": "rptag:seal_eighth"
+    }
+  }
+}

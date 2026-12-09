@@ -1,5 +1,23 @@
 # Changelog
 
+## 5.78.34 — Runas voltam a ser relíquias no Curios + Ritual do Oitavo Selo (Forbidden & Arcanus) — 2026-12-09
+
+- **Desfeito o "consumida" da 5.78.33:** as 7 runas e o Oitavo Selo são **relíquias no slot de Runas do Curios**
+  (slot agora com 8 vagas). Desbloquear a constelação não consome mais nada; clique direito com a runa só avisa
+  para pôr no Curios. Quem tinha runas presas no Porta-Runas interno recebe os itens de volta no inventário.
+  Sem o Curios instalado, o Porta-Runas interno antigo continua funcionando (encaixa e desencaixa).
+- **Ritual do Oitavo Selo** na **Forja de Hefesto** (Forbidden & Arcanus, forja nível 3+), arquivo
+  `data/rptag/forbidden_arcanus/hephaestus_forge/ritual/oitavo_selo.json`:
+  - Pedestais (8): as **7 runas** + **Estela Eterna** (`forbidden_arcanus:eternal_stella`). As runas são sacrificadas.
+  - Centro da forja: **Estrela do Nether**.
+  - Essências: 1777 Aureal, 7000 Sangue, 49 Almas, 1777 Experiência. Duração: 45 s.
+  - Resultado: `rptag:seal_eighth`. Sem o Forbidden & Arcanus o arquivo é ignorado.
+- **Oitavo Selo pelo Curios:** com o Selo no slot de Runas, aparece "✦ VIII" no centro da Roda das Runas (tecla O):
+  clique no centro libera a Plenitude Solar. Clique direito com o Selo na mão continua valendo.
+- Admin: `/runa kit` com Curios agora pesquisa e **entrega os itens** (em vez de prender na alma);
+  `/runa equipar` com Curios avisa para usar `/runa dar`.
+- Mantido da 5.78.33: auréola/efeitos respeitam vanish e só a região vê (48 blocos; Libertação 128 blocos).
+
 ## 5.78.33 — Runas consumidas + efeitos só na região (corrige auréola no vanish) — 2026-12-09
 
 - **Auréola no vanish:** a auréola da Coroa Solar (7/7) aparecia para todos mesmo com o jogador em vanish.

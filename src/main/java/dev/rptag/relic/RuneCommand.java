@@ -99,7 +99,13 @@ public final class RuneCommand {
 
     private static int kit(CommandSourceStack src, ServerPlayer sp) {
         sp.setData(RelicAttachments.RESEARCH.get(), 0x7F);
-        sp.setData(RelicAttachments.EQUIPPED.get(), 0x7F);
+        if (RelicSlots.hasCurios()) {
+            // (5.78.34) com Curios: entrega os itens para o jogador por no slot de Runas
+            for (Rune r : Rune.ALL) if (!RelicSlots.isEquipped(sp, r)) {
+                ItemStack st = new ItemStack(r.item());
+                if (!sp.getInventory().add(st)) sp.drop(st, false);
+            }
+        } else sp.setData(RelicAttachments.EQUIPPED.get(), 0x7F);
         RuneLogic.clearCooldowns(sp);
         src.sendSuccess(() -> Component.translatable("msg.rune.cmd_kit", sp.getDisplayName()).withStyle(ChatFormatting.GOLD), true);
         return 7;
@@ -133,6 +139,10 @@ public final class RuneCommand {
     }
 
     private static int equip(CommandSourceStack src, ServerPlayer sp, List<Rune> rs, boolean on) {
+        if (RelicSlots.hasCurios() && on) {
+            src.sendFailure(Component.literal("Com o Curios instalado as runas são relíquias: use /runa dar e o jogador põe no slot de Runas."));
+            return 0;
+        }
         for (Rune r : rs) RelicSlots.setNativeEquipped(sp, r, on);
         src.sendSuccess(() -> Component.translatable(on ? "msg.rune.cmd_equip_on" : "msg.rune.cmd_equip_off", sp.getDisplayName()), true);
         return rs.size();

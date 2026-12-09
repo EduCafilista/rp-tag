@@ -52,7 +52,7 @@ public final class RelicClient {
         if (RuneLogic.researched(p, r)) {
             boolean eq = RelicSlots.isEquipped(p, r);
             tip.add(Component.translatable("rune.status.researched").withStyle(ChatFormatting.GREEN)
-                    .append(Component.literal(eq ? " · ✦ Consumida" : " · Clique Direito para consumir (para sempre)")
+                    .append(Component.literal(eq ? " · ★ Equipada" : RelicSlots.hasCurios() ? " · Ponha no slot de Runas do Curios" : " · Clique Direito para equipar")
                             .withStyle(eq ? ChatFormatting.GOLD : ChatFormatting.GRAY)));
         } else {
             tip.add(Component.translatable("rune.status.pending", RESEARCH.getTranslatedKeyMessage()).withStyle(ChatFormatting.RED));
@@ -91,6 +91,7 @@ public final class RelicClient {
         /** Tem pelo menos uma runa equipada (Porta-Runas/Curios) ou no inventário (inclui o Oitavo Selo). */
         static boolean temRuna(LocalPlayer p) {
             for (Rune r : Rune.ALL) if (RelicSlots.isEquipped(p, r)) return true;
+            if (RelicSlots.sealEquipped(p)) return true;
             for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
                 net.minecraft.world.item.ItemStack st = p.getInventory().getItem(i);
                 if (Rune.of(st) != null || st.is(dev.rptag.relic.RelicItems.SEAL.get())) return true;
