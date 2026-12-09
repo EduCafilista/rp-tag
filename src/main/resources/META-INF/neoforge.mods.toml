@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="rptag"
-version="5.78.34"
+version="5.78.35"
 logoFile="rptag_logo.png"
 displayName="RP Tag"
 authors="RP Tag"

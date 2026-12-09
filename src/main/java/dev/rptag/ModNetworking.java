@@ -202,6 +202,7 @@ public final class ModNetworking {
         dev.rptag.sol.SolNetwork.register(registrar);         // (5.78.21) Oitavo Selo + modos Sol/Sculk
         dev.rptag.escudo.EscudoNetwork.register(registrar);   // (5.78.25) Escudo Carmesim + Cúpula
         dev.rptag.bastao.BastaoNetwork.register(registrar);   // (5.78.26) Bastão Tecnológico
+        dev.rptag.eclipse.EclipseNetwork.register(registrar); // (5.78.35) Eclipse Mágico
         // (5.76.0) PEDIDO 133: o TERREMOTO ganhou o VISUAL NOVO do dono (ceu carmesim, lua de
         // sangue, tela balançando como corrida, neblina carmesim e filtro vermelho na tela).
         registrar.playToClient(dev.rptag.aura.QuakeStatePayload.TYPE,

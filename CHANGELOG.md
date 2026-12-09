@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.78.35 — Eclipse Mágico (evento de céu) — 2026-12-09
+
+- **Novo evento:** `/rp admin evento eclipse [minutos] [raio]` e `/rp admin evento parar`.
+  - Padrão: **21 min** (3 noites do jogo), na dimensão inteira de quem chamou. Com `raio`, só quem está até
+    essa distância vê (quem entra na área passa a ver, quem sai deixa de ver).
+  - Fases: Presságio (0–10%), Contato (10–38%), **Totalidade** (38–74% — sozinha dura uma noite inteira),
+    Saída (74–92%), Retorno (92–100%). Título na tela em cada fase, **sem barra**, com sons.
+- **O céu (só visual, no cliente):** o sol fica parado a ~40° no leste durante o evento (o eclipse dura mais que o
+  dia do jogo); uma lua escura cobre o sol (só aparece por cima do sol); céu, névoa e nuvens vão para o violeta;
+  estrelas aparecem; a **luz do céu nos blocos cai** para quase noite; anel de pôr do sol no horizonte inteiro;
+  **auroras** violeta e turquesa; **coroa com dois círculos de runas** (heptagrama das 7 runas) girando; flash de
+  luz na borda ao entrar e sair da totalidade; faíscas violeta, douradas e turquesa no ar.
+- O horário real do mundo, mobs e plantações não mudam. Erro no desenho desliga só o céu do eclipse.
+- Mixin novo: `ClientLevelEclipseMixin` (cor do céu, nuvens, estrelas, luz do céu e posição do sol).
+
 ## 5.78.34 — Runas voltam a ser relíquias no Curios + Ritual do Oitavo Selo (Forbidden & Arcanus) — 2026-12-09
 
 - **Desfeito o "consumida" da 5.78.33:** as 7 runas e o Oitavo Selo são **relíquias no slot de Runas do Curios**

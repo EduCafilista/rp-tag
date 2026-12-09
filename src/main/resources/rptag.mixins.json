@@ -4,7 +4,8 @@
   "package": "dev.rptag.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "PlayerTabOverlayTituloMixin"
+    "PlayerTabOverlayTituloMixin",
+    "ClientLevelEclipseMixin"
   ],
   "injectors": {
     "defaultRequire": 0
