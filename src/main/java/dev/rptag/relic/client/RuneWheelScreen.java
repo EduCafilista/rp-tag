@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * Roda das Sete Runas do Sol:
  * - Clique Esquerdo (ou teclas 1–7): ativa a runa (ou equipa se estiver na bolsa e já pesquisada!).
- * - Clique Direito num setor: equipa/desequipa a runa do Porta-Runas Solar interno!
+ * - Clique Direito num setor: consome a runa da bolsa (5.78.33: consumida e para sempre, nao sai mais).
  */
 public final class RuneWheelScreen extends Screen {
     private static final float R0 = 52f, R1 = 132f;
@@ -128,7 +128,7 @@ public final class RuneWheelScreen extends Screen {
             } else if (s == St.MISSING) {
                 g.drawCenteredString(font, Component.translatable("msg.rune.notequipped", Component.translatable(r.key())), cx, cy + 171, 0xAAAAAA);
             } else if (RelicSlots.isEquippedNative(p, r)) {
-                g.drawCenteredString(font, Component.translatable("screen.rune.right_unequip"), cx, cy + 171, 0x999999);
+                g.drawCenteredString(font, Component.translatable("screen.rune.consumed"), cx, cy + 171, 0xC9A6FF);
             }
         } else {
             g.drawCenteredString(font, Component.translatable("screen.rune.hint"), cx, cy + 148, 0xAAAAAA);
@@ -178,7 +178,7 @@ public final class RuneWheelScreen extends Screen {
             }
             if (button == 1 && p != null && r != null) {
                 if (RelicSlots.isEquippedNative(p, r)) {
-                    PacketDistributor.sendToServer(new RuneActionPayload(100 + hover));
+                    // (5.78.33) consumida: nao sai mais
                 } else if (hasInInventory(p, r)) {
                     PacketDistributor.sendToServer(new RuneActionPayload(200 + hover));
                 }

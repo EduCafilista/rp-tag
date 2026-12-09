@@ -1,5 +1,21 @@
 # Changelog
 
+## 5.78.33 — Runas consumidas + efeitos só na região (corrige auréola no vanish) — 2026-12-09
+
+- **Auréola no vanish:** a auréola da Coroa Solar (7/7) aparecia para todos mesmo com o jogador em vanish.
+  O efeito preso a um jogador agora só vai para quem **enxerga** esse jogador (quem o rastreia); em vanish,
+  invisível ou espectador, **só ele mesmo vê**. No cliente, se o jogador não existe/está invisível para você,
+  o efeito não é desenhado (antes caía na posição fixa).
+- **Runas CONSUMIDAS (não vão mais para o Curios):** ao desbloquear (constelação) ou clicar com a runa, ela é
+  absorvida pela alma do jogador **para sempre** — não sai mais pela Roda, não cai na morte, /clear não tira — e
+  continua dando os mesmos efeitos e a Coroa Solar. As tags `curios:rune`/`curios:charm` não aceitam mais runas;
+  runas que ficaram no Curios de versões antigas são consumidas sozinhas (as não pesquisadas voltam ao inventário).
+  O Oitavo Selo continua podendo ir no slot charm.
+- **Aviso na tela "✦ Relíquia consumida ✦"** (só para quem consumiu): cartão no alto da tela, na cor da runa, ~6 s.
+- **Só a região vê:** efeitos de desbloquear/usar runas agora vão até 48 blocos (antes 96) e o aviso de tela da
+  Libertação Completa (Oitavo Selo) vai só para quem está a até 128 blocos (antes ia para o servidor inteiro).
+- Admin: `/runa desequipar <jogador>` continua tirando runas consumidas, se precisar (não devolve item).
+
 ## 5.78.32 — 48 adesivos novos (página RP & Aliens) — 2026-12-08
 
 - Adesivos/emotes: **80 → 128**. Nova página no teclado do /balao: **"Página 3/3 — RP & Aliens"** (o botão do

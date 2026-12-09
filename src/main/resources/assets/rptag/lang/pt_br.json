@@ -143,11 +143,11 @@
   "msg.rune.cmd_give": "As sete runas foram entregues a %s.",
   "msg.rune.cmd_cd": "Recargas zeradas para %s.",
   "screen.rune.crown": "✦ COROA SOLAR ATIVA (7/7): +2 Corações · Imune a Fogo · -15% Recarga ✦",
-  "screen.rune.click_equip": "Clique Esquerdo ou Direito para encaixar no Porta-Runas Solar!",
+  "screen.rune.click_equip": "Clique para CONSUMIR a runa (é para sempre!)",
   "screen.rune.right_unequip": "Clique Direito para retirar do Porta-Runas Solar",
   "msg.rune.unlocked_equipped": "%s desbloqueada e encaixada no Porta-Runas Solar!",
   "msg.rune.all_researched": "☀ As Sete Constelações do Sol se revelaram para você! ☀",
-  "msg.rune.equipped": "%s equipada no Porta-Runas Solar!",
+  "msg.rune.equipped": "✦ %s foi consumida pela sua alma — agora faz parte de você para sempre.",
   "msg.rune.unequipped": "%s retirada do Porta-Runas Solar.",
   "msg.rune.cmd_kit": "Kit completo das 7 Runas do Sol pesquisado e equipado em %s!",
   "msg.rune.cmd_altar": "Santuário das Sete Runas do Sol erguido!",
@@ -190,5 +190,10 @@
   "item.rptag.bastao_tecnologico": "Bastão Tecnológico",
   "item.rptag.bastao_tecnologico.tip1": "Cada golpe dá um choque no alvo.",
   "item.rptag.bastao_tecnologico.tip2": "Cair de mais de %s blocos com ele: pancada de choque no chão que atordoa quem estiver perto.",
-  "effect.rptag.atordoado": "Atordoado"
+  "effect.rptag.atordoado": "Atordoado",
+  "msg.rune.consumed_locked": "%s foi consumida: não pode mais ser retirada.",
+  "screen.rune.consumed": "✦ Consumida — faz parte de você para sempre",
+  "hud.rune.consumed.title": "✦ Relíquia consumida ✦",
+  "hud.rune.consumed.sub": "%s foi absorvida pela sua alma",
+  "hud.rune.consumed.hint": "Os poderes continuam com você — para sempre."
 }

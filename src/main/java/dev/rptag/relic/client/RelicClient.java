@@ -52,7 +52,7 @@ public final class RelicClient {
         if (RuneLogic.researched(p, r)) {
             boolean eq = RelicSlots.isEquipped(p, r);
             tip.add(Component.translatable("rune.status.researched").withStyle(ChatFormatting.GREEN)
-                    .append(Component.literal(eq ? " · ★ Equipada" : " · Clique Direito para equipar")
+                    .append(Component.literal(eq ? " · ✦ Consumida" : " · Clique Direito para consumir (para sempre)")
                             .withStyle(eq ? ChatFormatting.GOLD : ChatFormatting.GRAY)));
         } else {
             tip.add(Component.translatable("rune.status.pending", RESEARCH.getTranslatedKeyMessage()).withStyle(ChatFormatting.RED));

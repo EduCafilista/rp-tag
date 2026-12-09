@@ -40,6 +40,8 @@ public final class RuneFxClient {
     private static final int MAX = 24;
 
     public static void handle(RuneFxPayload p) {
+        // (5.78.33) aviso de runa consumida: sempre aparece (mesmo com efeitos desligados)
+        if (p.kind() == RuneFxPayload.CONSUMED) { RuneConsumidaHud.mostrar(p.rune()); return; }
         if (FxQualidade.desligado()) return;
         if (FX.size() < MAX) FX.add(new Fx(p));
     }
@@ -56,8 +58,19 @@ public final class RuneFxClient {
         for (Iterator<Mark> it = MARKS.values().iterator(); it.hasNext(); ) if (--it.next().left <= 0) it.remove();
     }
 
+    /**
+     * (5.78.33) Efeito preso a um jogador/criatura: se ela nao existe pra mim (vanish tira do rastreio)
+     * ou esta invisivel pra mim, o efeito NAO aparece — antes caia na posicao fixa e a aureola
+     * aparecia para todos mesmo com o jogador em vanish.
+     */
     private static Vec3 where(ClientLevel lv, Fx f, float pt) {
-        if (f.entity >= 0) { Entity en = lv.getEntity(f.entity); if (en != null) return en.getPosition(pt); }
+        if (f.entity >= 0) {
+            Entity en = lv.getEntity(f.entity);
+            Minecraft mc = Minecraft.getInstance();
+            if (en == null || !en.isAlive()) return null;
+            if (en != mc.player && mc.player != null && en.isInvisibleTo(mc.player)) return null;
+            return en.getPosition(pt);
+        }
         return f.pos;
     }
 
@@ -84,7 +97,7 @@ public final class RuneFxClient {
             for (Fx f : FX) {
                 float t = f.age + pt;
                 Vec3 o = where(lv, f, pt);
-                if (FxQualidade.longePoder(cam, o, 64.0)) continue;
+                if (o == null || FxQualidade.longePoder(cam, o, 48.0)) continue;
                 float[] c = Rune.ALL[Mth.clamp(f.rune, 0, 6)].col;
                 switch (f.kind) {
                     case RuneFxPayload.HEAL -> heal(vc, m, cam, o, f, t, c);

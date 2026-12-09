@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Servidor -> clientes próximos: efeito visual de uma runa. */
 public record RuneFxPayload(int kind, int rune, double x, double y, double z, int entity, int life) implements CustomPacketPayload {
-    public static final int HEAL = 0, PRIDE = 1, SHOCK = 2, BLAST = 3, DOME = 4, HALO = 5, SAVE = 6, DRAIN = 7, BURST = 8, CROWN = 9;
+    public static final int HEAL = 0, PRIDE = 1, SHOCK = 2, BLAST = 3, DOME = 4, HALO = 5, SAVE = 6, DRAIN = 7, BURST = 8, CROWN = 9, CONSUMED = 10;
 
     public static final Type<RuneFxPayload> TYPE = new Type<>(Relic.rl("rune_fx"));
     public static final StreamCodec<ByteBuf, RuneFxPayload> STREAM_CODEC = StreamCodec.of(

@@ -57,14 +57,11 @@ public final class RuneItem extends Item {
 
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             if (!RelicSlots.isEquipped(sp, rune)) {
-                RelicSlots.setNativeEquipped(sp, rune, true);
+                // (5.78.33) consumida para sempre (nao vai para o Curios)
                 if (!sp.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                level.playSound(null, sp.getX(), sp.getY(), sp.getZ(),
-                        SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0f, 1.25f);
-                sp.displayClientMessage(Component.translatable("msg.rune.equipped",
-                        Component.translatable(rune.key())).withStyle(ChatFormatting.GOLD), true);
+                RuneLogic.consumir(sp, rune);
             } else if (rune.active) {
                 RuneLogic.activate(sp, rune.ordinal());
             } else {
