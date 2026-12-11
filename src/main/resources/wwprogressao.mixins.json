@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wwprogressao.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SpellCastingMixin",
+    "SpellProgressMixin",
+    "SpellTreeMixin",
+    "WandItemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

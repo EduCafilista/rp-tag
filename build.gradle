@@ -1,0 +1,71 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.146'
+}
+
+group = 'dev.wwprogressao'
+version = '1.0.0'
+
+base {
+    archivesName = 'wwprogressao'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+neoForge {
+    // O Wizarding Wands 1.0.1 exige NeoForge 21.1.266 ou mais novo
+    version = '21.1.266'
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = file('run-server')
+        }
+    }
+
+    mods {
+        wwprogressao {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// O Wizarding Wands e "All Rights Reserved": o jar dele NAO vai para o repositorio.
+// Para compilar usamos stubs (src/stubs) so com as assinaturas que o addon chama.
+// Os stubs nao entram no jar final; em jogo vale o mod de verdade.
+sourceSets {
+    stubs
+}
+neoForge.addModdingDependenciesTo(sourceSets.stubs)
+
+dependencies {
+    compileOnly sourceSets.stubs.output
+    // se voce colocar o jar real em libs/, o runClient/runServer ja abre com ele
+    def ww = file('libs/wizardwands-1.21.1-neoforge-1.0.1.jar')
+    if (ww.exists()) {
+        localRuntime files(ww)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'   : 'wwprogressao',
+                'Specification-Version' : '1',
+                'Implementation-Title'  : 'Wizarding Wands - Progressao Magica',
+                'Implementation-Version': project.version
+        ])
+    }
+}
