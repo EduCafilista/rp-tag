@@ -148,16 +148,27 @@ final class VideoFrameLoader implements Runnable {
         // (5.17.0) O QUADRO MANDA NO TAMANHO. Antes exigia 1280x720; agora aceita
         // o que vier (os quadros do jar sao 896x504 pra pesar menos) — a textura
         // e criada no tamanho do arquivo e quem estica pra tela cheia e a GPU,
-        // de graça. Continua exigindo cor e alfa do MESMO tamanho (caminho rapido).
+        // de graça. (5.78.36) A máscara de alfa pode vir menor: é ampliada abaixo.
         int w = cor.getWidth(), h = cor.getHeight();
-        if (alfa.getWidth() != w || alfa.getHeight() != h)
-            throw new IOException("quadro " + q + ": cor " + w + "x" + h
-                    + " e alfa " + alfa.getWidth() + "x" + alfa.getHeight() + " nao batem");
         int[] px = new int[w * h];
         if (cor.getType() == BufferedImage.TYPE_3BYTE_BGR && alfa.getType() == BufferedImage.TYPE_BYTE_GRAY) {
             // caminho RAPIDO (~10 ms/quadro): bytes direto do raster
-            FxCor.abgrDeRaster(((DataBufferByte) cor.getRaster().getDataBuffer()).getData(),
-                    ((DataBufferByte) alfa.getRaster().getDataBuffer()).getData(), px);
+            byte[] a = ((DataBufferByte) alfa.getRaster().getDataBuffer()).getData();
+            // (5.78.36) a máscara de transparência vem em MEIA resolução (pesa ~60% menos no jar);
+            // aqui ela volta ao tamanho da cor com interpolação bilinear (brilhos suaves: não dá pra ver).
+            if (alfa.getWidth() != w || alfa.getHeight() != h)
+                a = FxCor.ampliarCinza(a, alfa.getWidth(), alfa.getHeight(), w, h);
+            FxCor.abgrDeRaster(((DataBufferByte) cor.getRaster().getDataBuffer()).getData(), a, px);
+        } else if (alfa.getWidth() != w || alfa.getHeight() != h) {
+            // formato inesperado + tamanhos diferentes: amplia pelo Java2D (lento, mas correto)
+            BufferedImage aa = new BufferedImage(w, h, BufferedImage.TYPE_BYTE_GRAY);
+            java.awt.Graphics2D g = aa.createGraphics();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(alfa, 0, 0, w, h, null);
+            g.dispose();
+            int[] rgb = cor.getRGB(0, 0, w, h, null, 0, w);
+            byte[] a = ((DataBufferByte) aa.getRaster().getDataBuffer()).getData();
+            for (int i = 0; i < px.length; i++) px[i] = FxCor.abgr(rgb[i], a[i] & 0xFF);
         } else {
             // formato inesperado: caminho lento, mas correto
             int[] rgb = cor.getRGB(0, 0, w, h, null, 0, w);

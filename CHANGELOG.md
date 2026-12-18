@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.78.36 — Mod mais leve (otimização de tamanho, nada removido) — 2026-12-18
+
+- **Recursos 30 → 25 MB** sem tirar nenhuma função:
+  - Vídeos dos avisos (gelo, void, inferno, morte, fundo do tablet): a **máscara de transparência** de cada quadro
+    (696 arquivos) agora vem em **meia resolução** (448x252) e o `VideoFrameLoader` amplia na hora, bilinear
+    (`FxCor.ampliarCinza`, ~1,5 ms/quadro). Diferença média no quadro final ≈ 1/255 (invisível). 6,7 → 2,7 MB.
+    Os quadros de cor já estavam no limite de compressão e não mudaram.
+  - **PNGs** recomprimidos **sem perda** (oxipng): 3,6 → 2,8 MB.
+  - **Sons** estéreo grandes regravados em Vorbis q2 (terremoto, trilha do deus, avisos de infecção/conhecimento).
+- Compatível com quadros antigos: se a máscara vier no mesmo tamanho da cor, funciona como antes.
+
 ## 5.78.35 — Eclipse Mágico (evento de céu) — 2026-12-09
 
 - **Novo evento:** `/rp admin evento eclipse [minutos] [raio]` e `/rp admin evento parar`.
