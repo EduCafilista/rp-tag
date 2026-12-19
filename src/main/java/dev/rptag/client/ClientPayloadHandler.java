@@ -72,6 +72,23 @@ public final class ClientPayloadHandler {
         });
     }
 
+    /** (5.78.37) CASA de um jogador: guarda e redesenha o nametag. */
+    public static void handleCasa(final dev.rptag.CasaSyncPayload payload, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            try {
+                ClientCasas.set(payload.playerId(), payload.casa());
+                Minecraft minecraft = Minecraft.getInstance();
+                if (minecraft.level != null) {
+                    Player player = minecraft.level.getPlayerByUUID(payload.playerId());
+                    if (player != null) {
+                        player.refreshDisplayName();
+                    }
+                }
+            } catch (Throwable ignorado) {
+            }
+        });
+    }
+
     /** (5.7.2) TÍTULO de um jogador: guarda e redesenha o nametag. */
     public static void handleTitulo(final dev.rptag.TituloSyncPayload payload, final IPayloadContext context) {
         context.enqueueWork(() -> {

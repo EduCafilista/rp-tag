@@ -77,6 +77,11 @@ public abstract class PlayerTabOverlayTituloMixin {
                 }
             }
 
+            // (5.78.37) com o Hidden Names o nome que o servidor pintou some: pinta aqui a cor da casa
+            if (hnAtivo) {
+                base = dev.rptag.client.ClientCasas.pintar(id, base);
+            }
+
             // 2) Envolve com o título [Classe] Nome [Pessoal] (anti-duplicação interna)
             Component comTitulo = ClientTitulos.aplicar(id, base);
 

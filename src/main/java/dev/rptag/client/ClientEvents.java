@@ -58,6 +58,8 @@ public final class ClientEvents {
         } else {
             base = event.getDisplayname().copy();
         }
+        // (5.78.37) degradê da casa da escola
+        base = ClientCasas.pintar(id, base).copy();
         event.setDisplayname(base.append(RPTags.tag(ClientRPStates.isInRp(id))));
     }
 
@@ -73,6 +75,7 @@ public final class ClientEvents {
         ClientPersonaCache.clear();
         ClientBubbleCache.clear();
         ClientTitulos.limpar(); // (5.7.2) título do mundo anterior não vale aqui
+        ClientCasas.limpar();   // (5.78.37)
         RaiosVazioFx.desligar(); // (5.11.1) nada de raio do vazio no proximo mundo
         VideoFx.fechar(); // (4.2.0) nada de video sobrando no proximo mundo
         // (4.5.0) e nenhum aviso em video "volta" se o jogador reentrar em menos de 6 s

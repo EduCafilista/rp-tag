@@ -194,6 +194,9 @@ public final class ModNetworking {
         // (5.7.2) SISTEMA DE TÍTULOS (etiqueta colorida + título pessoal)
         registrar.playToClient(TituloSyncPayload.TYPE, TituloSyncPayload.STREAM_CODEC,
                 ClientPayloadHandler::handleTitulo);
+        // (5.78.37) CASAS DA ESCOLA: cor do nome conforme a casa
+        registrar.playToClient(CasaSyncPayload.TYPE, CasaSyncPayload.STREAM_CODEC,
+                ClientPayloadHandler::handleCasa);
         // (5.78.0) PEDIDO 136: YU-MAHO (poder, smokescreen, fa jin, blackwhip, gearshift)
         dev.rptag.yumaho.YuNetwork.register(registrar);
         dev.rptag.king.KingNetwork.register(registrar);      // (5.78.6) roda e efeitos do Rei de Amarelo

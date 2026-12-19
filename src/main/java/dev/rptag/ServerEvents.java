@@ -65,6 +65,13 @@ public final class ServerEvents {
     @SubscribeEvent
     public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         NeptuneEventos.tick(event.getServer());
+        if (event.getServer().getTickCount() % 20 == 0) {
+            try {
+                Casas.tick(event.getServer()); // (5.78.37) cor da casa no nome
+            } catch (Throwable t) {
+                RPTagMod.LOGGER.warn("RP Tag: tick das casas falhou", t);
+            }
+        }
         // (5.28.0) O JULGAMENTO: labirinto (chunks, bichos, saída) e a sala do boss.
         // De 4 em 4 ticks é de sobra — o trabalho pesado é por chunk, não por tick.
         if (event.getServer().getTickCount() % 4 == 0) {
@@ -406,6 +413,7 @@ public final class ServerEvents {
             return;
         }
         LootrCompat.aoEntrarJogador(joined);
+        Casas.aoEntrar(joined);
         MinecraftServer server = joined.server;
         RPWorldData data = RPWorldData.get(server);
         if (data.isCanonEvent() || data.isCanonRpTodos()) {
@@ -608,6 +616,9 @@ public final class ServerEvents {
         LoreZones.clearSeen(event.getEntity().getUUID());
         // (5.23.0) e os avisos de lugar do vazio esquecem onde a pessoa estava
         VazioLugares.esquecer(event.getEntity().getUUID());
+        if (event.getEntity() instanceof ServerPlayer saiu) {
+            Casas.aoSair(saiu); // (5.78.37)
+        }
         // (5.7.0) ANIMACAO DE SAIDA: quem FICA vê o bonequinho do jogador que
         // saiu se desfazendo em código (o próprio que saiu não vê nada, claro).
         // (5.7.9) O DONO PEDIU: "não quero essa /saida, quero que a animação
@@ -639,6 +650,11 @@ public final class ServerEvents {
 
     /** Nome base do jogador: personagem (se houver), nome do Hidden Names (se setado), ou nick. */
     private static MutableComponent baseName(ServerPlayer player, Persona persona) {
+        // (5.78.37) degradê da casa da escola (tag casa_<id>, posta pelo NepMagic)
+        return Casas.pintar(baseNameSemCasa(player, persona), Casas.casaDe(player));
+    }
+
+    private static MutableComponent baseNameSemCasa(ServerPlayer player, Persona persona) {
         if (persona.isEmpty()) {
             Component hn = HiddenNamesCompat.nomeCustomizado(player.getUUID(), player.getName().getString());
             if (hn != null) {
