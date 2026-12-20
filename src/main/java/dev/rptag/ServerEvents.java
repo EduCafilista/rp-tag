@@ -651,7 +651,19 @@ public final class ServerEvents {
     /** Nome base do jogador: personagem (se houver), nome do Hidden Names (se setado), ou nick. */
     private static MutableComponent baseName(ServerPlayer player, Persona persona) {
         // (5.78.37) degradê da casa da escola (tag casa_<id>, posta pelo NepMagic)
-        return Casas.pintar(baseNameSemCasa(player, persona), Casas.casaDe(player));
+        MutableComponent nome = Casas.pintar(baseNameSemCasa(player, persona), Casas.casaDe(player));
+        // (5.78.38) NepMagic: Polissuco troca o nome; pet ativo aparece ao lado
+        for (String t : player.getTags()) {
+            if (t.startsWith("nepmagic_disfarce:")) {
+                nome = Casas.pintar(Component.literal(t.substring("nepmagic_disfarce:".length())), null);
+            }
+        }
+        for (String t : player.getTags()) {
+            if (t.startsWith("nepmagic_pet:")) {
+                nome = nome.append(Component.literal(" \u2022 " + t.substring("nepmagic_pet:".length())).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        }
+        return nome;
     }
 
     private static MutableComponent baseNameSemCasa(ServerPlayer player, Persona persona) {

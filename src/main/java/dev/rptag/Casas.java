@@ -98,6 +98,14 @@ public final class Casas {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             String casa = casaDe(p);
             UUID id = p.getUUID();
+            StringBuilder extra = new StringBuilder();
+            for (String t : p.getTags()) if (t.startsWith("nepmagic_")) extra.append(t).append(';');
+            String ex = extra.toString();
+            if (!Objects.equals(EXTRA.get(id), ex)) {
+                EXTRA.put(id, ex);
+                p.refreshDisplayName();
+                p.refreshTabListName();
+            }
             if (!ULTIMA.containsKey(id) || !Objects.equals(ULTIMA.get(id), casa)) {
                 ULTIMA.put(id, casa);
                 p.refreshDisplayName();
@@ -118,7 +126,11 @@ public final class Casas {
         ULTIMA.remove(joined.getUUID()); // o próximo tick manda a casa dele para todos
     }
 
+    /** (5.78.38) tags do NepMagic (disfarce da Polissuco, pet ativo). */
+    private static final Map<UUID, String> EXTRA = new java.util.HashMap<>();
+
     public static void aoSair(ServerPlayer p) {
         ULTIMA.remove(p.getUUID());
+        EXTRA.remove(p.getUUID());
     }
 }
