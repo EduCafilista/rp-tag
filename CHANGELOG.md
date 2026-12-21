@@ -1,5 +1,8 @@
 # Changelog
 
+## 5.78.45
+- Começo do eclipse: o brilho em volta do sol estava enorme e com degraus na borda. Agora é menor, mais fraco e a textura do brilho é maior e suave (512 px, sem borda), o que também melhora os brilhos dos eventos.
+
 ## 5.78.44
 - O céu dos eventos e do eclipse girava DUAS vezes com a câmera (o brasão do Chapéu Seletor "girava junto" quando o jogador virava). Agora a rotação da câmera é aplicada uma vez só: brasão, auroras, lua, cometa, fenda e o eclipse ficam parados no céu.
 - Arquivos de licença das fontes renomeados para minúsculas (sumiu o aviso "Invalid path in pack" no log).

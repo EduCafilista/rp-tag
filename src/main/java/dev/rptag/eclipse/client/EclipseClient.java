@@ -256,8 +256,9 @@ public final class EclipseClient {
             Matrix4f mc4 = cel.pose();
 
             // brilho dourado (presságio) e coroa
-            float brilho = 0.45F * (1.0F - e * 0.8F) + 0.35F * o;
-            textura(buf, TEX_BRILHO, cel, 0, 0, SOL * (3.2F - 1.4F * e), 0, (int) (255 * brilho), 255, 240, 190);
+            // (5.78.45) menor e mais fraco: somando luz, o brilho grande de antes estourava o céu
+            float brilho = 0.30F * (1.0F - e * 0.8F) + 0.30F * o;
+            textura(buf, TEX_BRILHO, cel, 0, 0, SOL * (1.9F - 0.6F * e), 0, (int) (255 * brilho), 255, 236, 190);
             if (k > 0.01F) {
                 textura(buf, TEX_RAIOS, cel, 0, 0, SOL * 3.4F, t * 0.02F, (int) (150 * k), 232, 220, 255);
                 textura(buf, TEX_BRILHO, cel, 0, 0, SOL * 2.0F, 0, (int) (200 * k), 220, 232, 255);
