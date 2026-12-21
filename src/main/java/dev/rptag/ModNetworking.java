@@ -41,7 +41,7 @@ public final class ModNetworking {
         // (5.62.0) v21: ROAR (a tecla do rugido) e ROAR_FX (a onda sonora no cliente)
         // (5.78.0) v22: entraram os canais do YU-MAHO (yu_action / yu_fx)
         // (5.78.41) v24: o TABLET virou o PERGAMINHO (pergaminho_sync/update/pedido e o mural)
-        PayloadRegistrar registrar = event.registrar("24");
+        PayloadRegistrar registrar = event.registrar("25");   // (5.78.42) v25: canal "ceu"
         registrar.playToClient(PergaminhoSyncPayload.TYPE, PergaminhoSyncPayload.STREAM_CODEC,
                 ClientPayloadHandler::handlePergaminho);
         registrar.playToClient(MuralPayload.TYPE, MuralPayload.STREAM_CODEC,
@@ -133,6 +133,12 @@ public final class ModNetworking {
         registrar.playToClient(CasaSyncPayload.TYPE, CasaSyncPayload.STREAM_CODEC,
                 ClientPayloadHandler::handleCasa);
         dev.rptag.eclipse.EclipseNetwork.register(registrar); // (5.78.35) Eclipse Mágico
+        // (5.78.42) os eventos do céu do SMP (estrelas, aurora, lua, cometa, fenda, lanternas, taça, chapéu)
+        registrar.playToClient(dev.rptag.ceu.CeuPayload.TYPE, dev.rptag.ceu.CeuPayload.STREAM_CODEC, (p, ctx) ->
+                ctx.enqueueWork(() -> {
+                    if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT)
+                        dev.rptag.ceu.client.CeuClient.receber(p);
+                }));
         // (5.78.37) avisos de tela cheia do /rp admin avisar (sol, sculk, libertacao)
         registrar.playToClient(dev.rptag.sol.AnnouncePayload.TYPE, dev.rptag.sol.AnnouncePayload.CODEC, (p, ctx) ->
                 ctx.enqueueWork(() -> dev.rptag.sol.client.AnnounceClient.start(p.style(), p.text(), p.duration())));

@@ -122,10 +122,10 @@ public final class Casas {
         }
     }
 
-    /** gancho para o evento do céu quando alguém é escolhido (ver CeuDasCasas). */
+    /** gancho para o evento do céu quando alguém é escolhido (ver ceu.CeuServer). */
     static void aoSerEscolhido(ServerPlayer p, String casa) {
         try {
-            CeuDasCasas.escolhido(p, casa);
+            dev.rptag.ceu.CeuServer.escolhido(p, casa);
         } catch (Throwable t) {
             dev.rptag.RPTagMod.LOGGER.warn("RP Tag: evento da casa falhou", t);
         }

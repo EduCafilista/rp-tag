@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.78.42
+- EVENTOS DO CÉU do SMP no jogo (os da prévia): `/rp admin evento estrelas | aurora <casa> | lua [cor] | cometa | fenda | lanternas | taca <velmore> <phoenix> <drakoria> <draven>`, todos com `[minutos] [raio]`; `/rp admin evento parar` acaba qualquer um.
+- As casas agora são 4, com os brasões reais: Velmore (corvo, roxo), Phoenix (fênix, laranja e dourado), Drakoria (dragão, verde e azul), Draven (lobo, off-white, vermelho e preto).
+- CHAPÉU SELETOR: quando o NepMagic escolhe a casa de alguém (tag `casa_<id>`), quem está até 96 blocos vê a aurora na cor da casa e o brasão no céu por 40 s. Testar: `/rp admin evento casa <jogador> <casa>`; desligar: `/rp admin evento chapeu off`.
+- Chuva de estrelas deixa cair Fragmentos de Estrela (`rptag:fragmento_estrela`).
+- Eventos de noite trazem a noite só no céu (o horário do mundo não muda).
+
 ## 5.78.41
 - O TABLET virou o PERGAMINHO DO ALUNO (`rptag:pergaminho`). Abre com clique direito; clicando em outro jogador lê o pergaminho dele.
 - Campos novos: nome, idade, ano da escola, origem e família, varinha (madeira, núcleo, tamanho, flexibilidade), talentos e matérias, história. A casa vem do Chapéu Seletor e não se edita.

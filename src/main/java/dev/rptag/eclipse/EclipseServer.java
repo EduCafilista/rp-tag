@@ -63,9 +63,10 @@ public final class EclipseServer {
                                                         .executes(c -> iniciar(c, IntegerArgumentType.getInteger(c, "minutos"),
                                                                 IntegerArgumentType.getInteger(c, "raio"))))))
                                 .then(Commands.literal("parar").executes(c -> {
-                                    boolean tinha = ativo();
+                                    boolean tinha = ativo() || dev.rptag.ceu.CeuServer.ativo();
                                     parar(c.getSource().getServer());
-                                    c.getSource().sendSuccess(() -> Component.literal(tinha ? "☀ Eclipse encerrado." : "Nenhum evento acontecendo.")
+                                    dev.rptag.ceu.CeuServer.pararTudo(c.getSource().getServer());
+                                    c.getSource().sendSuccess(() -> Component.literal(tinha ? "☀ Evento encerrado." : "Nenhum evento acontecendo.")
                                             .withStyle(ChatFormatting.GRAY), true);
                                     return 1;
                                 })))));
@@ -74,6 +75,7 @@ public final class EclipseServer {
     private static int iniciar(CommandContext<CommandSourceStack> c, int minutos, int r) {
         CommandSourceStack src = c.getSource();
         parar(src.getServer());
+        dev.rptag.ceu.CeuServer.pararEventoAdm(src.getServer());
         ServerLevel lv = src.getLevel();
         dim = lv.dimension();
         inicio = lv.getGameTime();

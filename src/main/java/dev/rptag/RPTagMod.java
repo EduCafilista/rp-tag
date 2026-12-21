@@ -48,7 +48,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RPTagMod {
 
     public static final String MODID = "rptag";
-    public static final String VERSION = "5.78.41";
+    public static final String VERSION = "5.78.42";
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     /** (3.76.0) SONS proprios — o da vida perdida e o ogg da lore (catbox). */
@@ -171,6 +171,12 @@ public final class RPTagMod {
                     () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
                             .stacksTo(1)
                             .rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    /** (5.78.42) o que cai do céu na Chuva de Estrelas. */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.Item,
+            dev.rptag.ceu.FragmentoEstrelaItem> FRAGMENTO_ESTRELA = ITEMS.register("fragmento_estrela",
+                    () -> new dev.rptag.ceu.FragmentoEstrelaItem(new Item.Properties()
+                            .rarity(net.minecraft.world.item.Rarity.RARE)));
 
     /** (5.78.41) o PERGAMINHO DO ALUNO (substituiu o tablet): história, skin e o Mural dos alunos. */
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.Item,
