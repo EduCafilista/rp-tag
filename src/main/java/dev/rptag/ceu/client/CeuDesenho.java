@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -24,6 +25,29 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class CeuDesenho {
     private CeuDesenho() {}
+
+    /**
+     * (5.78.44) COMEÇA A DESENHAR NO CÉU com a rotação da câmera aplicada UMA vez só.
+     *
+     * <p>Até a 5.78.43 o desenho usava a PoseStack do evento AFTER_SKY, e o jogo também aplicava a
+     * rotação da câmera na matriz global: o céu girava duas vezes e o brasão "girava junto"
+     * quando o jogador virava (foto do dono). Aqui a matriz global vira identidade e a rotação
+     * da câmera entra só na PoseStack nova. Chame {@link #terminarCeu()} no finally.
+     */
+    public static PoseStack comecarCeu(net.minecraft.client.Camera camera) {
+        org.joml.Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
+        mv.identity();
+        RenderSystem.applyModelViewMatrix();
+        PoseStack pose = new PoseStack();
+        pose.mulPose(camera.rotation().conjugate(new org.joml.Quaternionf()));
+        return pose;
+    }
+
+    public static void terminarCeu() {
+        RenderSystem.getModelViewStack().popMatrix();
+        RenderSystem.applyModelViewMatrix();
+    }
 
     /**
      * Um quad com textura. {@code cantos} = 4 linhas {x, y, z, u, v} na ordem do contorno.

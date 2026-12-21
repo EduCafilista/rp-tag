@@ -228,17 +228,18 @@ public final class EclipseClient {
         float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
         float p = progresso(pt);
         if (p < 0) return;
-        boolean mexiNoDepth = false;
+        boolean mexiNoDepth = false, matriz = false;
         try {
             float t = (System.currentTimeMillis() % 3_600_000L) * 0.001F;
             float off = lua(p), cov = cobertura(p), e = ss(0.55F, 1.0F, cov), o = pressagio(p), au = aurora(p);
             float k = ss(0.86F, 1.0F, cov);
 
-            PoseStack pose = ev.getPoseStack();
             MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
             RenderType cor = RenderType.debugQuads();
             RenderSystem.disableDepthTest();
             mexiNoDepth = true;
+            PoseStack pose = dev.rptag.ceu.client.CeuDesenho.comecarCeu(ev.getCamera());
+            matriz = true;
 
             pose.pushPose();
             Matrix4f m = pose.last().pose();
@@ -291,6 +292,9 @@ public final class EclipseClient {
             desligado = true;
             RPTagMod.LOGGER.error("RP Tag: céu do eclipse desligado nesta sessão", erro);
         } finally {
+            if (matriz) {
+                try { dev.rptag.ceu.client.CeuDesenho.terminarCeu(); } catch (Throwable ignorado) { }
+            }
             if (mexiNoDepth) {
                 try { RenderSystem.enableDepthTest(); } catch (Throwable ignorado) { }
             }

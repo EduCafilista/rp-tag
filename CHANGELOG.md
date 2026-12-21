@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.78.44
+- O céu dos eventos e do eclipse girava DUAS vezes com a câmera (o brasão do Chapéu Seletor "girava junto" quando o jogador virava). Agora a rotação da câmera é aplicada uma vez só: brasão, auroras, lua, cometa, fenda e o eclipse ficam parados no céu.
+- Arquivos de licença das fontes renomeados para minúsculas (sumiu o aviso "Invalid path in pack" no log).
+
 ## 5.78.43
 - ECLIPSE CONSERTADO: o brilho em volta do sol era desenhado com a tinta de entidade, que passa pela névoa; no céu azul ele virava um disco cinza que escondia o sol e a lua parecia uma barra preta solta. Agora as texturas do céu são desenhadas como o sol do vanilla (sem névoa, somando luz).
 - O mesmo conserto vale para todos os eventos novos (brasões, lua, cometa, fenda, lanternas).

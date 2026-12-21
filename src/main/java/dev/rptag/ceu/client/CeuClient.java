@@ -448,14 +448,15 @@ public final class CeuClient {
         float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
         float p0 = prog(0, pt), p1 = prog(1, pt);
         if (p0 < 0 && p1 < 0) return;
-        boolean mexi = false;
+        boolean mexi = false, matriz = false;
         try {
             float t = (System.currentTimeMillis() % 3_600_000L) * 0.001F;
             float relogio = (mc.level.getGameTime() + pt) / 20.0F;
-            PoseStack pose = ev.getPoseStack();
             MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
             RenderSystem.disableDepthTest();
             mexi = true;
+            PoseStack pose = CeuDesenho.comecarCeu(ev.getCamera());
+            matriz = true;
             pose.pushPose();
             if (p0 >= 0) {
                 switch (tipo(0)) {
@@ -475,6 +476,9 @@ public final class CeuClient {
             desligado = true;
             RPTagMod.LOGGER.error("RP Tag: céu dos eventos desligado nesta sessão", erro);
         } finally {
+            if (matriz) {
+                try { CeuDesenho.terminarCeu(); } catch (Throwable ignorado) { }
+            }
             if (mexi) {
                 try { RenderSystem.enableDepthTest(); } catch (Throwable ignorado) { }
             }
