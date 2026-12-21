@@ -55,10 +55,6 @@ public class EscuridaoBlock extends Block {
             if (JuizoFinal.atravessarPortao(sp)) {
                 return InteractionResult.CONSUME;
             }
-            boolean usado = VazioReino.interagirPortal(sp, sl, pos);
-            if (usado) {
-                return InteractionResult.CONSUME;
-            }
             // fora da sala: texto neutro, sem falar em "morte"
             sp.displayClientMessage(Component.literal(
                     "\u00a78Aqui a escuridão é só pedra. \u00a77Nada atravessa daqui."),

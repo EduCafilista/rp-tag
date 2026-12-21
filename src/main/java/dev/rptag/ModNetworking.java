@@ -40,60 +40,9 @@ public final class ModNetworking {
         // (5.61.0) v20: FICHA_SKIN (a skin que fica guardada no tablet)
         // (5.62.0) v21: ROAR (a tecla do rugido) e ROAR_FX (a onda sonora no cliente)
         // (5.78.0) v22: entraram os canais do YU-MAHO (yu_action / yu_fx)
-        PayloadRegistrar registrar = event.registrar("22");
+        PayloadRegistrar registrar = event.registrar("23");   // (5.78.37) v23: saíram poderes/vazio/vampiro/runas
         registrar.playToClient(TabletSyncPayload.TYPE, TabletSyncPayload.STREAM_CODEC,
                 ClientPayloadHandler::handleTablet);
-        // (5.13.0) o portal negro do vazio (posicao, pedestais, estado da abertura)
-        registrar.playToClient(VazioPortalPayload.TYPE, VazioPortalPayload.STREAM_CODEC,
-                ClientPayloadHandler::handleVazioPortal);
-        // (5.13.6) as almas vazias perdidas na dimensão
-        registrar.playToClient(VazioAlmasPayload.TYPE, VazioAlmasPayload.STREAM_CODEC,
-                ClientPayloadHandler::handleVazioAlmas);
-        // (5.31.0) o leque de habilidades do vazio manda o número da habilidade
-        registrar.playToServer(dev.rptag.VazioPoderC2S.TYPE, dev.rptag.VazioPoderC2S.STREAM_CODEC,
-                (payload, ctx) -> ctx.enqueueWork(() -> {
-                    try {
-                        if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                            dev.rptag.VazioPoderes.Poder poder =
-                                    dev.rptag.VazioPoderes.poderPorIndice(payload.poder());
-                            if (poder != null) {
-                                dev.rptag.VazioPoderes.usar(sp, poder);
-                            }
-                        }
-                    } catch (Throwable t) {
-                        dev.rptag.RPTagMod.LOGGER.warn("RP Tag: habilidade do leque falhou", t);
-                    }
-                }));
-        // (5.62.0) o RUGIDO do macaco: tecla -> servidor, e a onda visual de volta pra quem esta perto
-        registrar.playToServer(dev.rptag.aura.RoarPayload.TYPE, dev.rptag.aura.RoarPayload.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> {
-                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                        dev.rptag.aura.RoarAbility.tryRoar(sp);
-                    }
-                }));
-        registrar.playToClient(dev.rptag.aura.RoarFxPayload.TYPE, dev.rptag.aura.RoarFxPayload.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> dev.rptag.aura.client.RoarFx.start(p.x(), p.y(), p.z())));
-        // (5.70.0) o PRISMA CELESTIAL da aura arco-iris: tecla C -> servidor, e o raio de volta
-        registrar.playToServer(dev.rptag.aura.PrismaPayload.TYPE, dev.rptag.aura.PrismaPayload.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> {
-                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                        dev.rptag.aura.PrismaCelestial.tryCast(sp);
-                    }
-                }));
-        registrar.playToClient(dev.rptag.aura.PrismaFxPayload.TYPE, dev.rptag.aura.PrismaFxPayload.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> dev.rptag.aura.client.PrismaFx.comeca(p.quemLanca())));
-        // (5.73.0) GRAVIDADE: tecla da roda/aura -> servidor, e o impacto de queda de volta
-        registrar.playToServer(dev.rptag.aura.GravityActionPayload.TYPE,
-                dev.rptag.aura.GravityActionPayload.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> {
-                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                        dev.rptag.aura.GravityPowers.handle(sp, p.action(), p.arg());
-                    }
-                }));
-        registrar.playToClient(dev.rptag.aura.GravityImpactFxPayload.TYPE,
-                dev.rptag.aura.GravityImpactFxPayload.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> dev.rptag.aura.client.ImpactFx.start(
-                        p.x(), p.y(), p.z(), p.radius())));
         // (5.61.0) a skin que o jogador esta usando (o cliente ve; o servidor guarda na ficha)
         registrar.playToServer(FichaSkinPayload.TYPE, FichaSkinPayload.STREAM_CODEC,
                 TabletService::handleSkin);
@@ -115,13 +64,6 @@ public final class ModNetworking {
         registrar.playToClient(dev.rptag.CanonBannerPayload.TYPE, dev.rptag.CanonBannerPayload.STREAM_CODEC,
                 ClientPayloadHandler::handleCanonBanner);
         // (3.50.0) MUSICA CUSTOM de lore zone (.ogg da pasta do cliente)
-        // (5.29.0) os poderes do vazio (raio, orbe, onda, olhos) e o portal do juízo
-        registrar.playToClient(dev.rptag.VazioPoderPayload.TYPE, dev.rptag.VazioPoderPayload.STREAM_CODEC,
-                ClientPayloadHandler::handleVazioPoder);
-        // (5.41.0) o servidor avisa se o jogador PODE usar os poderes (a roda só aparece
-        // pra quem pode — pedido do dono: "a powerwheel aparece mesmo sem o player ter o vazio")
-        registrar.playToClient(dev.rptag.VazioAcessoPayload.TYPE, dev.rptag.VazioAcessoPayload.STREAM_CODEC,
-                ClientPayloadHandler::handleVazioAcesso);
         registrar.playToClient(dev.rptag.ZoneShowPayload.TYPE, dev.rptag.ZoneShowPayload.STREAM_CODEC,
                 ClientPayloadHandler::handleZoneShow);
 
@@ -150,14 +92,6 @@ public final class ModNetworking {
                 });
         registrar.playToServer(SetBubbleModePayload.TYPE, SetBubbleModePayload.STREAM_CODEC,
                 ServerEvents::handleSetBubbleMode);
-        // (5.60.0) a tecla G da aura de iluminacao: o servidor valida aura + recarga
-        registrar.playToServer(dev.rptag.aura.PoderPortoesPayload.TYPE,
-                dev.rptag.aura.PoderPortoesPayload.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> {
-                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                        dev.rptag.aura.PoderPortoes.tecla(sp, p.segurando());
-                    }
-                }));
         // (5.4.0) EVENTO NEPTUNE — todos S2C
         registrar.playToClient(NeptunePackets.Terremoto.TYPE, NeptunePackets.Terremoto.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> dev.rptag.client.NeptuneFx.onTerremoto(p)));
@@ -185,10 +119,6 @@ public final class ModNetworking {
         registrar.playToClient(AxionFalaPayload.TYPE, AxionFalaPayload.STREAM_CODEC,
                 dev.rptag.client.ClientPayloadHandler::handleAxionFala);
         // (5.25.1) MORTE FORA DE RP: escurece a tela e sobram so os botoes de respawn
-        // (5.26.0) o vampiro avisa o cliente quando ele está na noite dele (aí o cliente acende
-        // a visão de vampiro do mod, que não depende de shader)
-        registrar.playToClient(VampiroNoitePayload.TYPE, VampiroNoitePayload.STREAM_CODEC,
-                ClientPayloadHandler::handleVampiroNoite);
         registrar.playToClient(MorteRpPayload.TYPE, MorteRpPayload.STREAM_CODEC,
                 dev.rptag.client.ClientPayloadHandler::handleMorte);
         // (5.7.2) SISTEMA DE TÍTULOS (etiqueta colorida + título pessoal)
@@ -197,23 +127,14 @@ public final class ModNetworking {
         // (5.78.37) CASAS DA ESCOLA: cor do nome conforme a casa
         registrar.playToClient(CasaSyncPayload.TYPE, CasaSyncPayload.STREAM_CODEC,
                 ClientPayloadHandler::handleCasa);
-        // (5.78.0) PEDIDO 136: YU-MAHO (poder, smokescreen, fa jin, blackwhip, gearshift)
-        dev.rptag.yumaho.YuNetwork.register(registrar);
-        dev.rptag.king.KingNetwork.register(registrar);      // (5.78.6) roda e efeitos do Rei de Amarelo
-        dev.rptag.vampire.VampireNetwork.register(registrar); // (5.78.18) roda, mordida e sangue de Vampiros
-        dev.rptag.relic.RelicNetwork.register(registrar);     // (5.78.19) As Sete Runas do Sol
-        dev.rptag.sol.SolNetwork.register(registrar);         // (5.78.21) Oitavo Selo + modos Sol/Sculk
-        dev.rptag.escudo.EscudoNetwork.register(registrar);   // (5.78.25) Escudo Carmesim + Cúpula
-        dev.rptag.bastao.BastaoNetwork.register(registrar);   // (5.78.26) Bastão Tecnológico
         dev.rptag.eclipse.EclipseNetwork.register(registrar); // (5.78.35) Eclipse Mágico
+        // (5.78.37) avisos de tela cheia do /rp admin avisar (sol, sculk, libertacao)
+        registrar.playToClient(dev.rptag.sol.AnnouncePayload.TYPE, dev.rptag.sol.AnnouncePayload.CODEC, (p, ctx) ->
+                ctx.enqueueWork(() -> dev.rptag.sol.client.AnnounceClient.start(p.style(), p.text(), p.duration())));
         // (5.76.0) PEDIDO 133: o TERREMOTO ganhou o VISUAL NOVO do dono (ceu carmesim, lua de
         // sangue, tela balançando como corrida, neblina carmesim e filtro vermelho na tela).
         registrar.playToClient(dev.rptag.aura.QuakeStatePayload.TYPE,
                 dev.rptag.aura.QuakeStatePayload.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> dev.rptag.aura.client.QuakeFx.setState(p.active(), p.intensity())));
-        // (5.78.11) PEDIDO 151: efeito ao atacar corpo a corpo de cada aura (Radiação, Arco-íris, Vazio e Iluminação)
-        registrar.playToClient(dev.rptag.aura.AuraHitPayload.TYPE,
-                dev.rptag.aura.AuraHitPayload.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> dev.rptag.aura.client.AuraHitClient.start(p)));
     }
 }

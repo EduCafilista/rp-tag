@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import dev.rptag.aura.AuraIluminacao;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
@@ -49,7 +48,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RPTagMod {
 
     public static final String MODID = "rptag";
-    public static final String VERSION = "5.78.37";
+    public static final String VERSION = "5.78.39";
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     /** (3.76.0) SONS proprios — o da vida perdida e o ogg da lore (catbox). */
@@ -178,6 +177,10 @@ public final class RPTagMod {
             TabletItem> TABLET = ITEMS.register("tablet",
                     () -> new TabletItem(new Item.Properties().stacksTo(1)));
 
+
+    // ================= (5.17.0) NÚCLEO VIAL, FITA CASSETE e os sons deles =================
+    /** (5.17.0) o "acordar" do núcleo vial (energia subindo + vidro). */
+    // (5.78.37) a ESCURIDÃO ficou: é o portal da sala do Julgamento (Juízo)
     /**
      * (5.13.2) ESCURIDÃO — o bloco NEGRO do portal (pedido do dono: "não quero que
      * seja black concrete, crie um bloco preto... um bloco negro chamado escuridão").
@@ -196,8 +199,6 @@ public final class RPTagMod {
     public static final Supplier<Item> ESCURIDAO_ITEM = ITEMS.register("escuridao",
             () -> new BlockItem(ESCURIDAO.get(), new Item.Properties()));
 
-    // ================= (5.17.0) NÚCLEO VIAL, FITA CASSETE e os sons deles =================
-    /** (5.17.0) o "acordar" do núcleo vial (energia subindo + vidro). */
     public static final Supplier<SoundEvent> SOM_VIAL = SOUNDS.register("vial_ativar",
             () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(MODID, "vial_ativar")));
@@ -206,9 +207,6 @@ public final class RPTagMod {
             () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(MODID, "vial_quebrar")));
     /** (5.17.0) o chiado da fita cassete ao apertar o play. */
-    public static final Supplier<SoundEvent> SOM_FITA = SOUNDS.register("fita",
-            () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(MODID, "fita")));
 
     /**
      * (5.17.0) NÚCLEO DE ENERGIA VIAL — só lore, se gasta em dias do jogo
@@ -224,10 +222,6 @@ public final class RPTagMod {
             () -> new NucleoVialItem(new Item.Properties().stacksTo(1)
                     .rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
-    /** (5.17.0) FITA CASSETE — o ADM grava a fala, o jogador ouve no clique direito. */
-    public static final Supplier<FitaItem> FITA = ITEMS.register("fita",
-            () -> new FitaItem(new Item.Properties().stacksTo(1)
-                    .rarity(net.minecraft.world.item.Rarity.RARE)));
 
     // ================= (5.28.0) O JULGAMENTO: a chave e o item do boss =================
     /** (5.28.0) a CHAVE que o ADM entrega depois da luta: abre o portal atrás do trono. */
@@ -235,20 +229,7 @@ public final class RPTagMod {
             () -> new ChaveJulgamentoItem(new Item.Properties().stacksTo(1)
                     .rarity(net.minecraft.world.item.Rarity.EPIC)));
 
-    /** (5.13.2) FRAGMENTO DO VAZIO — item que abre o portal negro do exílio. */
-    public static final Supplier<FragmentoItem> FRAGMENTO_VAZIO = ITEMS.register("fragmento_vazio",
-            () -> new FragmentoItem(new Item.Properties().stacksTo(8)
-                    .rarity(net.minecraft.world.item.Rarity.RARE)));
 
-    /**
-     * (5.25.0) AMULETO DO ECLIPSE — o item que segura o sol pra quem é vampiro
-     * (ver {@link AmuletoEclipseItem} e {@link VampiroSistema}).
-     */
-    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.Item,
-            AmuletoEclipseItem> AMULETO_ECLIPSE = ITEMS.register("amuleto_eclipse",
-            () -> new AmuletoEclipseItem(new net.minecraft.world.item.Item.Properties()
-                    .stacksTo(1)
-                    .rarity(net.minecraft.world.item.Rarity.RARE)));
 
     /**
      * (5.51.0) PORTE DE ARMA — o contrato. Pedido do dono: "faça um item chamado 'Porte de arma',
@@ -266,10 +247,6 @@ public final class RPTagMod {
     // só o AMULETO DO ECLIPSE, que sempre existiu separado).
 
     public RPTagMod(IEventBus modEventBus, ModContainer modContainer) {
-        // (5.25.0) o ATRIBUTO do vampiro (rptag:vampiro) — registro oficial
-        RPAttributes.ATTRIBUTES.register(modEventBus);
-        // ...e o gancho que COLA o atributo no jogador (sem isso o player não tem a ficha dele)
-        modEventBus.addListener(RPTagMod::colarAtributosNoJogador);
         // (3.45.0) o efeito MEDO usa DeferredRegister (registro oficial,
         // aparece no /effect give e no HUD como efeito de verdade).
         RPEffects.EFFECTS.register(modEventBus);
@@ -287,21 +264,6 @@ public final class RPTagMod {
         // nao consegue serializar a arvore de comandos e o cliente cai com
         // "Invalid player data" (IllegalArgumentException em ArgumentTypeInfos.byClass).
         RpArgumentTypes.ARGUMENT_TYPES.register(modEventBus);
-        // (5.78.10) PEDIDO 136: as habilidades de YU-MAHO entraram no mod
-        // (anexos, entidade da nuvem, sons e a config rptag-yumaho.toml).
-        dev.rptag.yumaho.YuMaho.init(modEventBus, modContainer);
-        // (5.78.10) O REI DE AMARELO (Carcosa): aura /rei, roda de 7 habilidades e passiva
-        dev.rptag.king.King.init(modEventBus, modContainer);
-        // (5.78.18) PEDIDO 160: VAMPIROS completo (roda V, mordida, gotas de sangue, garrafas e morcego)
-        dev.rptag.vampire.Vampire.init(modEventBus);
-        // (5.78.19) PEDIDO 161: AS SETE RUNAS DO SOL (constelações, roda O, porta-runas nativo + Curios)
-        dev.rptag.relic.Relic.init(modEventBus);
-        // (5.78.21) OITAVO SELO + modos Sol/Sculk (/modo, /avisar, tecla Z, Chama Celestial)
-        dev.rptag.sol.Sol.init(modEventBus);
-        // (5.78.25) ESCUDO CARMESIM: defesa em área 5x5 (9 golpes) + Cúpula vermelha 7x7 (200 de vida)
-        dev.rptag.escudo.Escudo.init(modEventBus);
-        // (5.78.26) BASTÃO TECNOLÓGICO: choque no golpe + pancada de choque na queda (> 7 blocos) que atordoa
-        dev.rptag.bastao.Bastao.init(modEventBus);
         // (5.78.10) config do proprio mod: ligar/desligar a tela de morte
         modContainer.registerConfig(ModConfig.Type.CLIENT, RpConfig.SPEC, "rptag-client.toml");
         // (5.78.10) deixa no log, logo na subida, se existe mod de revive (fica facil de conferir)
@@ -309,20 +271,10 @@ public final class RPTagMod {
         // (5.78.17) PEDIDO 159: garante no Lootr 1 único loot por conta (UUID) tanto em RP ON quanto em RP OFF
         // (aplicado no FMLCommonSetupEvent, quando os DeferredHolders do Lootr já estão registrados)
         modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent ev) -> LootrCompat.aplicar());
-        // (5.60.0) A AURA DE ILUMINACAO (/iluminacao): o anexo do jogador e a arma dourada
-        AuraIluminacao.init(modEventBus);
         // (5.10.1) /title VANILLA fora do jogo. Registrado NA MAO: o scan de
         // @EventBusSubscriber não pegou esta classe (as outras pegou), e aqui
         // não dá pra depender de sorte — o registro explícito é determinístico.
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(TituloVanilla.class);
     }
 
-    /**
-     * (5.25.0) Todo jogador nasce com a ficha do vampiro (valor 0). Sem esse gancho o atributo
-     * existe no registro mas NÃO existe no jogador — e o {@code getAttribute} devolve null.
-     */
-    private static void colarAtributosNoJogador(
-            net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent event) {
-        event.add(net.minecraft.world.entity.EntityType.PLAYER, RPAttributes.VAMPIRO);
-    }
 }

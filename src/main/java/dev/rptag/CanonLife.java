@@ -86,7 +86,7 @@ public final class CanonLife {
         // tela do morto ganha uma frase própria em vez do genérico ("morreu pegando fogo"?).
         boolean peloSol = false;
         try {
-            peloSol = dev.rptag.VampiroSistema.morreuPeloSol(vitima, e.getSource());
+            peloSol = false;   // (5.78.37) o vampiro saiu do mod
         } catch (Throwable t) {
             RPTagMod.LOGGER.warn("RP Tag: nao consegui saber se a morte foi o sol", t);
         }
@@ -266,8 +266,6 @@ public final class CanonLife {
      * fica clicável pelo chat normal do jogo, como as outras mensagens.
      */
     private static void avisarMortePeloSol(ServerPlayer vitima) {
-        dev.rptag.VampiroSistema.ULTIMA_MORTE_PELO_SOL = vitima.getName().getString()
-                + " @ tick " + vitima.serverLevel().getDayTime() % 24000L;
         Component aviso = Component.literal("\u2600 ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(vitima.getName().getString()).withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(" morreu pegando fogo: o SOL o alcan\u00e7ou.")

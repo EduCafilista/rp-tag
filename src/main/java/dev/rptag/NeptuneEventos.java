@@ -192,8 +192,6 @@ public final class NeptuneEventos {
             tickApagados(server, System.currentTimeMillis());
             tickApagarLento(server);   // (5.32.0) o apagar agora MATA aos poucos
             tickExilioMundo(server);
-            // (5.13.1) portais invocados em OUTRAS dimensões (o dono invocou no overworld)
-            VazioReino.tickPortaisInvocados(server, System.currentTimeMillis());
         } catch (Throwable t) {
             RPTagMod.LOGGER.error("RP Tag: tick do evento Neptune falhou (o jogo segue)", t);
         }
@@ -1053,7 +1051,6 @@ public final class NeptuneEventos {
                 .withStyle(ChatFormatting.DARK_PURPLE), false);
         // (5.32.0) A TRANSFORMAÇÃO nova: a aura de penas pretas em duas coroas (a mesma do
         // leque) + o surto escuro. O dono: "o vazio ligar não está bonito igual eu te pedi".
-        dev.rptag.VazioPoderes.acenderAura(p);
         if (p.level() instanceof ServerLevel nv) {
             surtoTransformacao(nv, p);
         }
@@ -1497,13 +1494,9 @@ public final class NeptuneEventos {
             return;
         }
         long agora = System.currentTimeMillis();
-        if (agora % 2000L < 50L) {
-            VazioReino.limparOffline(server);
-        }
         // (5.13.0) a praça e o anel de pedestais ficam prontos MESMO sem ninguém dentro:
         // quem é exilado já chega num lugar construído (e o /vazio construir do admin
         // trabalha em cima de uma base pronta).
-        VazioReino.tickMundo(exilio, agora);
         boolean podeMonolito = agora >= proximoMonolito;
         boolean podeSussurro = agora >= proximoSussurro;
         if (podeMonolito) {
@@ -1528,7 +1521,6 @@ public final class NeptuneEventos {
                 }
                 // (5.12.0) o REINO DO VAZIO: pedestais, portal aceso, prédios
                 // perdidos, colunas de luz e o vazio que mata devagar.
-                VazioReino.tick(exilio, p, agora);
             } catch (Throwable t) {
                 RPTagMod.LOGGER.warn("RP Tag: ambiente do exilio falhou (o jogo segue)", t);
             }
@@ -2365,7 +2357,9 @@ public final class NeptuneEventos {
         exilio.getChunk(0, 0);                    // garante o chunk carregado
         // (5.13.0) a praça agora é do VazioReino (pedestais em volta do centro e o
         // caminho de laje até o portal) — aqui só pedimos a chegada.
-        return VazioReino.chegada(exilio);
+        // (5.78.37) o reino do vazio saiu: chegada simples no centro, em cima do chão
+        int y = exilio.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        return new Vec3(0.5, Math.max(exilio.getMinBuildHeight() + 2, y) + 0.1, 0.5);
     }
 
     /** (5.7.9) a PRAÇA da chegada: chão firme, 8 colunas com lanterna de alma e a
@@ -2375,7 +2369,7 @@ public final class NeptuneEventos {
     private static void prepararPraca(ServerLevel exilio) {
         // (5.13.0) a praça virou responsabilidade do VazioReino (é ela que sabe o
         // nível do chão, o anel dos 8 pedestais e o caminho até o portal).
-        VazioReino.chegada(exilio);
+        chegadaNoExilio(exilio);
     }
 
     /** (5.7.8) admin entra no exílio pra testar o ambiente (sem punir ninguém). */
@@ -2407,7 +2401,7 @@ public final class NeptuneEventos {
 
     /** (5.5.0/5.7.6) tira alguém do exílio: animação de escuridão + volta pro lugar de origem. */
     public static void soltarDoExilio(ServerPlayer alvo) {
-        VazioReino.soltarCaindo(alvo);
+        alvo.fallDistance = 0.0F;
         long agora = System.currentTimeMillis();
         EXILIOS.add(new Object[]{ agora + 2400L, alvo.getUUID(), 1, agora });
         PacketDistributor.sendToPlayer(alvo, new NeptunePackets.Cena(
@@ -2617,7 +2611,7 @@ public final class NeptuneEventos {
     /** o teleporte em si: teleporta, toca o som da expulsão e limpa a queda. */
     private static void pousar(ServerLevel mundo, ServerPlayer alvo, double x, double y, double z,
             float yaw) {
-        VazioReino.soltarCaindo(alvo);
+        alvo.fallDistance = 0.0F;
         alvo.teleportTo(mundo, x, y, z, java.util.Set.of(), yaw, 0.0F);
         mundo.playSound(null, alvo.blockPosition(), RPTagMod.SOM_EXPULSAO.get(),
                 SoundSource.HOSTILE, 1.0F, 0.9F);
@@ -2632,7 +2626,7 @@ public final class NeptuneEventos {
      */
     public static void voltarPeloPortal(ServerPlayer alvo) {
         try {
-            VazioReino.soltarCaindo(alvo);
+            alvo.fallDistance = 0.0F;
             PacketDistributor.sendToPlayer(alvo, new NeptunePackets.Cena(
                     NeptunePackets.Cena.CENA_VOLTA, 1.0F, 2600, System.nanoTime()));
             irParaSpawn(alvo, true);
@@ -2671,7 +2665,7 @@ public final class NeptuneEventos {
             }
             // (5.13.0) o portal agora fica ao NORTE da praça (ou onde o /vazio portal
             // invocou): a gente para 6 blocos na frente dele, olhando para o miolo.
-            BlockPos base = VazioReino.ancoraPortal(destino);
+            BlockPos base = BlockPos.containing(chegadaNoExilio(destino)).north(12);
             destino.getChunk(base.getX() >> 4, base.getZ() >> 4);
             p.teleportTo(destino, base.getX() + 0.5, base.getY() + 0.2, base.getZ() + 6.5,
                     java.util.Set.of(), 180.0F, 0.0F);

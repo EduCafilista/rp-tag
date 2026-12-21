@@ -390,62 +390,6 @@ public final class RPCommands {
         return Command.SINGLE_SUCCESS;
     }
 
-    // ====================================================== (5.25.0) VAMPIRO
-    /** Liga/desliga o atributo {@code rptag:vampiro} (1 = vampiro, 0 = normal). */
-    private static int vampiroDefinir(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            java.util.Collection<ServerPlayer> alvos, boolean ligado) {
-        java.util.List<String> feitos = new java.util.ArrayList<>();
-        for (ServerPlayer alvo : alvos) {
-            VampiroSistema.definir(alvo, ligado);
-            feitos.add(alvo.getName().getString());
-            if (ligado) {
-                alvo.displayClientMessage(Component.literal(
-                                "\u00a74\u00a7lVOC\u00ca \u00c9 UM VAMPIRO \u00a7r\u00a7c\u2014 o sol agora te queima. "
-                                        + "Segure o Amuleto do Eclipse para se proteger.")
-                        .withStyle(ChatFormatting.RED), false);
-                // (5.25.0) o morcego: o som do vampiro (batida de asa no escuro)
-                alvo.level().playSound(null, alvo.blockPosition(),
-                        net.minecraft.sounds.SoundEvents.BAT_AMBIENT,
-                        net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 0.5F);
-            } else {
-                alvo.displayClientMessage(Component.literal("\u00a77O sol não te incomoda mais.")
-                        .withStyle(ChatFormatting.GRAY), false);
-            }
-        }
-        final String nomes = String.join(", ", feitos);
-        ctx.getSource().sendSuccess(() -> Component.literal((ligado ? "\u00a74VAMPIRO LIGADO \u00a77em " : "\u00a77VAMPIRO DESLIGADO em ")
-                        + nomes + "  \u00a78(atributo rptag:vampiro = " + (ligado ? 1 : 0) + ")")
-                .withStyle(ligado ? ChatFormatting.DARK_RED : ChatFormatting.GRAY), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    /** Mostra o estado de cada alvo (vampiro? protegido? tomando sol?). */
-    private static int vampiroVer(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            java.util.Collection<ServerPlayer> alvos) {
-        for (ServerPlayer alvo : alvos) {
-            ctx.getSource().sendSuccess(() -> Component.literal("\u00a77" + alvo.getName().getString()
-                            + ": \u00a7f" + VampiroSistema.estado(alvo)), false);
-        }
-        return Command.SINGLE_SUCCESS;
-    }
-
-    /** Entrega o Amuleto do Eclipse. */
-    private static int eclipseDar(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            java.util.Collection<ServerPlayer> alvos) {
-        for (ServerPlayer alvo : alvos) {
-            net.minecraft.world.item.ItemStack is = new net.minecraft.world.item.ItemStack(RPTagMod.AMULETO_ECLIPSE.get());
-            if (!alvo.getInventory().add(is)) {
-                alvo.drop(is, false);
-            }
-            alvo.displayClientMessage(Component.literal("\u00a7bO Amuleto do Eclipse chegou às suas mãos.")
-                    .withStyle(ChatFormatting.AQUA), false);
-        }
-        final int n = alvos.size();
-        ctx.getSource().sendSuccess(() -> Component.literal("\u00a7bAmuleto do Eclipse para " + n + " jogador(es)")
-                .withStyle(ChatFormatting.AQUA), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
     /** (3.64.0) Mostra o texto GRANDE na tela dos alvos. ESTILOS:
      * 0 classico (caixa de fala, cores &), 1 pesadelo (veu preto + sangue),
      * 2 runico (veu arcano + runas), 3 real (azul-noite + ouro),
@@ -453,41 +397,6 @@ public final class RPCommands {
      * (cristais), 7 divino (feixes de luz), 8 void (estrelas),
      * 9 sangue (gotas escorrendo). (3.86.0) +6 estilos novos.
      * Aceita VARIOS jogadores (nomes ou seletor @a — "avisar alguns players"). */
-    /**
-     * (5.16.2) um estilo da seção {@code /rp admin avisar2}: basta o nome, o texto vem depois.
-     * Os alvos continuam vindo de fora ({@code <jogadores>}), então o comando fica
-     * {@code /rp admin avisar2 <jogadores> <estilo> <texto>}.
-     *
-     * <p>(5.16.4) <b>O TEXTO É OPCIONAL.</b> O dono:
-     * <i>"/rp admin avisar2 EdUuJoGaA morte2 — caso eu queira usar só isso eu posso, não
-     * precisa de texto, se tiver texto ok, mas não precisa 100% das vezes, às vezes é apenas
-     * aviso"</i>. Então:
-     * <ul>
-     *   <li>{@code /rp admin avisar2 Fulano morte2} — só o aviso (a carta aparece, sem fala);</li>
-     *   <li>{@code /rp admin avisar2 Fulano morte2 Fulano traiu a coroa} — aviso + a fala.</li>
-     * </ul>
-     * Sem texto, os avisos de carta/ritual não inventam frase nenhuma: a linha da mensagem
-     * simplesmente não é desenhada.
-     */
-    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> aviso2(
-            String estilo) {
-        return Commands.literal(estilo)
-                // (5.16.4) SEM TEXTO: só o aviso
-                .executes(ctx -> {
-                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                    avisar(ctx, alvos, estilo, "");
-                    return Command.SINGLE_SUCCESS;
-                })
-                // com texto: aviso + a fala
-                .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                        .executes(ctx -> {
-                            var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                            String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                            avisar(ctx, alvos, estilo, texto);
-                            return Command.SINGLE_SUCCESS;
-                        }));
-    }
-
     /**
      * (5.78.23) Avisos animados do pacote do Oitavo Selo (sol, sculk, libertacao): moram no
      * /rp admin avisar junto dos outros, mas usam a animação própria (AnnouncePayload/AnnounceClient)
@@ -793,9 +702,6 @@ public final class RPCommands {
 
     private static void somAviso(ServerPlayer alvo, int style) {
         switch (style) {
-            // (5.17.0) FITA: o chiado da cassete (o mesmo som do item)
-            case 37 -> alvo.level().playSound(null, alvo.blockPosition(), RPTagMod.SOM_FITA.get(),
-                    net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
             // (5.26.0) INFECCAO e INFECCAO 2: agora tem TRILHA PROPRIA (10 s, sintetizada pra
             // bater com a animacao). Quem toca e o FOX do cliente, no mesmo instante em que a tela
             // comeca — por isso aqui nao ha som do servidor (antes eram 2 sons baixinhos do jogo
@@ -928,11 +834,7 @@ public final class RPCommands {
                     // (5.25.0) a ciberpsicose como EFEITO e o vampiro (atributo + amuleto)
                     + "/rp admin ciberpsicose <jogadores> [1-600s] \u00a77\u2014 EFEITO rptag:ciberpsicose: a tela quebra do come\u00e7o ao fim\u00a7c\n"
                     + "/rp admin ciberpsicose parar <jogadores> \u00a77\u2014 tira a ciberpsicose\u00a7c\n"
-                    + "/rp admin vampiro <jogadores> ligar|desligar \u00a77\u2014 o ATRIBUTO rptag:vampiro: o sol passa a queimar\u00a7c\n"
-                    + "/rp admin vampiro ver <jogadores> \u00a77\u2014 mostra quem \u00e9 vampiro / est\u00e1 no sol / est\u00e1 protegido\u00a7c\n"
-                    + "/rp admin eclipse dar <jogadores> \u00a77\u2014 entrega o AMULETO DO ECLIPSE (na m\u00e3o: o sol n\u00e3o queima)\u00a7c\n"
                     + "/rp admin avisar <jogadores> [estilo] <texto> \u00a77\u2014 texto na tela; estilos: classico, pesadelo, pesadelo2, runico, real, morte, inferno, gelo, divino, void, sangue, demoniaco, expurgo, ciberpsicose, energia, conhecimento (alvos: nomes ou @a), morteop, medoop, infeccao, infeccao2, sol, sculk, libertacao\u00a7c\n"
-                    + "/rp admin avisar2 <jogadores> <estilo> <texto> \u00a77\u2014 a SECAO NOVA (Lord of the Mysteries + cartas de taro; nada disso existe no avisar): louco, tolo/foulo, marinheiro/enforcado, espectador/justica, eremita, julgamento, lua, mago, morte2, sol, torre, estrela, fita\u00a7c\n"
                 + "/rp admin avisozona <id> <texto> \u00a77\u2014 avisa TODO DENTRO da lorezone\u00a7c\n"
                     + "/rp admin chatlocal on|off \u00a77\u2014 chat normal por proximidade\u00a7c\n"
                     + "/rp admin balao <jogador> on|off \u00a77\u2014 libera/bloqueia o balao\u00a7c\n"
@@ -1093,33 +995,6 @@ public final class RPCommands {
                                         .executes(ctx -> ciberAplicar(ctx,
                                                 net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores"),
                                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "segundos"))))))
-                // ============================================ (5.25.0) VAMPIRO
-                // Pedido do dono: "quero criar um atributo, que se eu atribuir a algum player ele
-                // toma dano ao sol, como se fosse um vampiro".
-                //   /rp admin vampiro <jogadores> ligar|desligar
-                //   /rp admin vampiro ver <jogadores>
-                .then(Commands.literal("vampiro")
-                        .then(Commands.literal("ligar")
-                                .then(Commands.argument("jogadores", net.minecraft.commands.arguments.EntityArgument.players())
-                                        .executes(ctx -> vampiroDefinir(ctx,
-                                                net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores"), true))))
-                        .then(Commands.literal("desligar")
-                                .then(Commands.argument("jogadores", net.minecraft.commands.arguments.EntityArgument.players())
-                                        .executes(ctx -> vampiroDefinir(ctx,
-                                                net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores"), false))))
-                        .then(Commands.literal("ver")
-                                .then(Commands.argument("jogadores", net.minecraft.commands.arguments.EntityArgument.players())
-                                        .executes(ctx -> vampiroVer(ctx,
-                                                net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores")))))
-                        .then(Commands.argument("jogadores", net.minecraft.commands.arguments.EntityArgument.players())
-                                .executes(ctx -> vampiroVer(ctx,
-                                        net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores")))))
-                // ============================================ (5.25.0) AMULETO DO ECLIPSE
-                .then(Commands.literal("eclipse")
-                        .then(Commands.literal("dar")
-                                .then(Commands.argument("jogadores", net.minecraft.commands.arguments.EntityArgument.players())
-                                        .executes(ctx -> eclipseDar(ctx,
-                                                net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores"))))))
                 // (4.5.0) /rp admin afk tempo <segundos> | status
                 .then(Commands.literal("afk")
                         .then(Commands.literal("status").executes(ctx -> {
@@ -1378,36 +1253,6 @@ public final class RPCommands {
                                                     avisarAnimado(ctx, alvos, dev.rptag.sol.AnnouncePayload.LIBERTACAO, "libertacao", texto);
                                                     return Command.SINGLE_SUCCESS;
                                                 })))))
-                // ================================================= (5.16.2) /rp admin avisar2
-                // A SEÇÃO NOVA, separada da antiga: aqui ficam TODOS os avisos narrativos que o
-                // dono mandou — Lord of the Mysteries (o caminho do Louco, o Tolo, o Enforcado/
-                // Marinheiro, a Justiça/Espectador) e as cartas de tarô. O /rp admin avisar
-                // continua existindo, igual, para os avisos antigos.
-                // Uso: /rp admin avisar2 <jogadores> <estilo> <texto>
-                .then(Commands.literal("avisar2")
-                        .then(Commands.argument("jogadores", net.minecraft.commands.arguments.EntityArgument.players())
-                                // ---- Lord of the Mysteries
-                                .then(aviso2("louco"))          // 25 o Caminho do Louco (a escada 9..0)
-                                .then(aviso2("tolo"))           // 36 a carta do Tolo (o Louco observa)
-                                .then(aviso2("marinheiro"))     // 26 o Enforcado (tempestade)
-                                .then(aviso2("enforcado"))      // 26 mesmo aviso, nome que o dono usa
-                                .then(aviso2("espectador"))     // 27 a Justiça (sonho, balança, olhos)
-                                .then(aviso2("justica"))        // 27 mesmo aviso, nome que o dono usa
-                                // ---- as cartas de tarô
-                                .then(aviso2("eremita"))        // 28 IX
-                                .then(aviso2("julgamento"))     // 29 XX
-                                .then(aviso2("lua"))            // 30 XVIII
-                                .then(aviso2("mago"))           // 31 I
-                                .then(aviso2("morte2"))         // 32 XIII (o "morte" continua o estilo antigo)
-                                .then(aviso2("sol"))            // 33 XIX
-                                .then(aviso2("torre"))          // 34 XVI
-                                .then(aviso2("estrela"))       // 35 XVII
-                                // (5.16.5) os nomes em INGLÊS saíram: eram o MESMO código dos
-                                // nomes em português (mago/magician = estilo 31, e assim por diante).
-                                // Só "foulo" ficou: é o jeito que o dono digitou "tolo" (outro apelido
-                                // em português, não uma versão em inglês).
-                                .then(aviso2("foulo"))          // o Tolo (apelido em português)
-                                .then(aviso2("fita"))))         // (5.17.0) o aviso da FITA cassete
                 .then(Commands.literal("avisozona")
                         .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
@@ -1418,86 +1263,6 @@ public final class RPCommands {
                                         }))))
                 // (5.17.1) o /rp admin saidafx SAIU: a animação de saída no corpo é
                 // padrão de todo jogador e roda sempre — não tem mais liga/desliga.
-                // ============ (5.17.0) FITA CASSETE: o ADM grava a fala e entrega ============
-                // /rp admin fita dar <jogadores> <texto>   -> grava a fala e entrega a fita
-                // /rp admin fita gravar <texto>            -> regrava a fita que está na mão
-                // /rp admin fita ler                       -> mostra a fala da fita na mão
-                .then(Commands.literal("fita")
-                        .then(Commands.literal("dar")
-                                .then(Commands.argument("jogadores", EntityArgument.players())
-                                        .then(Commands.argument("texto",
-                                                        com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    String autor = ctx.getSource().getTextName();
-                                                    int n = 0;
-                                                    for (ServerPlayer alvo : alvos) {
-                                                        var fita = new net.minecraft.world.item.ItemStack(RPTagMod.FITA.get());
-                                                        FitaItem.gravar(fita, texto, autor);
-                                                        fita.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                                                                Component.literal("\u00a7cFita de " + autor)
-                                                                        .withStyle(ChatFormatting.ITALIC));
-                                                        if (!alvo.getInventory().add(fita)) {
-                                                            alvo.drop(fita, false);
-                                                        }
-                                                        n++;
-                                                    }
-                                                    final int quantos = n;
-                                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                                            "\u00a7aFita gravada e entregue para " + quantos
-                                                                    + " jogador(es): \u00a77\"" + texto + "\"")
-                                                            .withStyle(ChatFormatting.GREEN), false);
-                                                    return Command.SINGLE_SUCCESS;
-                                                }))))
-                        .then(Commands.literal("gravar")
-                                .then(Commands.argument("texto",
-                                                com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                        .executes(ctx -> {
-                                            String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                            var fonte = ctx.getSource().getEntity();
-                                            if (!(fonte instanceof ServerPlayer p)) {
-                                                ctx.getSource().sendFailure(Component.literal(
-                                                        "Só dá pra regravar a fita que está NA MÃO de um jogador."));
-                                                return 0;
-                                            }
-                                            var mao = p.getMainHandItem();
-                                            if (!(mao.getItem() instanceof FitaItem)) {
-                                                ctx.getSource().sendFailure(Component.literal(
-                                                        "\u00a7cVocê precisa estar segurando uma fita na mão principal."));
-                                                return 0;
-                                            }
-                                            FitaItem.gravar(mao, texto, ctx.getSource().getTextName());
-                                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                                    "\u00a7aFita regravada: \u00a77\"" + texto + "\"")
-                                                    .withStyle(ChatFormatting.GREEN), false);
-                                            return Command.SINGLE_SUCCESS;
-                                        })))
-                        .then(Commands.literal("ler").executes(ctx -> {
-                            var fonte = ctx.getSource().getEntity();
-                            if (!(fonte instanceof ServerPlayer p)) {
-                                ctx.getSource().sendFailure(Component.literal("Só funciona na mão de um jogador."));
-                                return 0;
-                            }
-                            var mao = p.getMainHandItem();
-                            if (!(mao.getItem() instanceof FitaItem)) {
-                                ctx.getSource().sendFailure(Component.literal("\u00a7cSem fita na mão principal."));
-                                return 0;
-                            }
-                            String f = FitaItem.fala(mao);
-                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                    f.isBlank() ? "\u00a77A fita está virgem." : "\u00a7aFala: \u00a7f\"" + f + "\"")
-                                    .withStyle(ChatFormatting.GRAY), false);
-                            return Command.SINGLE_SUCCESS;
-                        }))
-                        .executes(ctx -> {
-                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                    "\u00a7e/rp admin fita dar <jogadores> <texto>\u00a77 — grava e entrega\n"
-                                    + "\u00a7e/rp admin fita gravar <texto>\u00a77 — regrava a fita da mão\n"
-                                    + "\u00a7e/rp admin fita ler\u00a77 — mostra a fala da fita da mão")
-                                    .withStyle(ChatFormatting.YELLOW), false);
-                            return Command.SINGLE_SUCCESS;
-                        }))
                 // ============ (5.17.0) NÚCLEO VIAL (só pra montar cena) ============
                 // /rp admin vial dar <jogadores> [carga]
                 // /rp admin vial carga <jogadores> <0..100> [ativo]

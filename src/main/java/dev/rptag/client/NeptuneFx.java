@@ -194,13 +194,7 @@ public final class NeptuneFx {
         // (5.11.1) RAIOS VERMELHOS em geometria 3D em volta de QUEM É O VAZIO.
         // Voltaram os raios (pedido do dono) — mas em blend NORMAL
         // (RenderType.debugQuads), não no aditivo que sumia com shader.
-        RaiosVazioFx.definir(p.alvo(), eu);
-        // o acabamento de TELA é só pro próprio vazio (é ele que está dentro)
-        if (eu) {
-            VazioAuraDarkFx.ligar();
-        } else {
-            VazioAuraDarkFx.desligar();
-        }
+        // (5.78.37) os raios e a aura do vazio saíram do mod
     }
 
     // ---------------------------------------------------- estado pro ceu de sangue
@@ -1000,10 +994,6 @@ public final class NeptuneFx {
             return;
         }
         // (5.7.1) a aura nova (protótipo VoidAuraDark) desenha tudo
-        if (VazioAuraDarkFx.ligado()) {
-            VazioAuraDarkFx.desenhar(g);
-            return;
-        }
         long now = System.currentTimeMillis();
         int w = g.guiWidth();
         int h = g.guiHeight();

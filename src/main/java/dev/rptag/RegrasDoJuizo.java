@@ -59,7 +59,7 @@ public final class RegrasDoJuizo {
                 avisar(p, "A sala do Julgamento não se deixa quebrar.");
                 return;
             }
-            if (VazioReino.ehVazio(lv) || JuizoFinal.ehJuizo(lv) || JuizoReino.eh(lv)) {
+            if (JuizoFinal.ehJuizo(lv) || JuizoReino.eh(lv)) {
                 int pes = p.blockPosition().getY();
                 if (alvo.getY() > pes) {
                     event.setCanceled(true);

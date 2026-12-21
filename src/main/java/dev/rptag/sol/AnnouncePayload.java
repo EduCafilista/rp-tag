@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record AnnouncePayload(int style, String text, int duration) implements CustomPacketPayload {
     public static final int SOL = 0, SCULK = 1, LIBERTACAO = 2;
 
-    public static final Type<AnnouncePayload> TYPE = new Type<>(Sol.rl("announce"));
+    public static final Type<AnnouncePayload> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rptag", "announce"));
     public static final StreamCodec<io.netty.buffer.ByteBuf, AnnouncePayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, AnnouncePayload::style,
             ByteBufCodecs.STRING_UTF8, AnnouncePayload::text,

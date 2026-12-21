@@ -102,9 +102,6 @@ public final class ClientEffects {
         RealAvisoFx.parar();
         ExpurgoAvisoFx.parar();
         CiberpsicoseAvisoFx.parar();
-        LoucoAvisoFx.parar();
-        MarinheiroAvisoFx.parar();
-        EspectadorAvisoFx.parar();
         // (5.7.9) os avisos novos dos protótipos do dono
         // (5.16.4) o ONE FOR ALL (SolAvisoFx) e o ALL FOR ONE saíram a pedido do dono
         MorteOpAvisoFx.parar();
@@ -116,7 +113,6 @@ public final class ClientEffects {
         // (5.12.0) a animação de ENGOLIR também é uma só por vez
         EngolirFx.parar();
         // (5.17.0) a FITA (estilo 37) — um aviso por vez, como os outros
-        FitaAvisoFx.parar();
         // (5.24.3) as duas INFEcCOES (estilos 38 e 39) entram na mesma regra
         InfeccaoAvisoFx.parar();
         Infeccao2AvisoFx.parar();
@@ -143,64 +139,6 @@ public final class ClientEffects {
         // (5.14.0) 15 = LOUCO, 16 = MARINHEIRO (Enforcado), 17 = ESPECTADOR (Justica).
         // Os tres desenham o proprio texto (titulo + a mensagem digitada), entao aqui
         // so se limpa o codigo de cor e se entrega a mensagem.
-        if (style == 25) {
-            String limpoL = text.replaceAll("\u00a7.", "");
-            LoucoAvisoFx.iniciar(limpoL);
-            RPTagMod.LOGGER.info("RP Tag: AVISO DO LOUCO iniciado (FX proprio)");
-            return;
-        }
-        if (style == 26) {
-            String limpoM = text.replaceAll("\u00a7.", "");
-            MarinheiroAvisoFx.iniciar(limpoM);
-            RPTagMod.LOGGER.info("RP Tag: AVISO DO MARINHEIRO iniciado (FX proprio)");
-            return;
-        }
-        if (style == 27) {
-            String limpoE = text.replaceAll("\u00a7.", "");
-            EspectadorAvisoFx.iniciar(limpoE);
-            RPTagMod.LOGGER.info("RP Tag: AVISO DO ESPECTADOR iniciado (FX proprio)");
-            return;
-        }
-        if (style == 28) {
-            EremitaAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: AVISO O EREMITA iniciado (FX proprio)");
-            return;
-        }
-        if (style == 29) {
-            JulgamentoAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: AVISO O JULGAMENTO iniciado (FX proprio)");
-            return;
-        }
-        if (style == 30) {
-            LuaAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: AVISO A LUA iniciado (FX proprio)");
-            return;
-        }
-        if (style == 31) {
-            MagoAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: AVISO O MAGO iniciado (FX proprio)");
-            return;
-        }
-        if (style == 32) {
-            MorteTarotAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: AVISO A MORTE (CARTA) iniciado (FX proprio)");
-            return;
-        }
-        if (style == 33) {
-            SolTarotAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: AVISO O SOL iniciado (FX proprio)");
-            return;
-        }
-        if (style == 34) {
-            TorreAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: AVISO A TORRE iniciado (FX proprio)");
-            return;
-        }
-        if (style == 35) {
-            EstrelaAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: AVISO A ESTRELA iniciado (FX proprio)");
-            return;
-        }
         // (5.24.3) estilo 38 = INFECCAO (veias, olho injetado, FORCA x SANIDADE)
         if (style == 38) {
             InfeccaoAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
@@ -214,16 +152,6 @@ public final class ClientEffects {
             return;
         }
         // (5.17.0) estilo 37 = FITA CASSETE (a fita que o ADM gravou)
-        if (style == 37) {
-            FitaAvisoFx.iniciar(text);
-            RPTagMod.LOGGER.info("RP Tag: aviso FITA iniciado");
-            return;
-        }
-        if (style == 36) {
-            ToloAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: AVISO O TOLO iniciado (FX proprio)");
-            return;
-        }
         if (style == 10) {
             String limpoD = text.replaceAll("\\u00a7.", "");
             DemoniacoAvisoFx.iniciar("AVISO", limpoD);

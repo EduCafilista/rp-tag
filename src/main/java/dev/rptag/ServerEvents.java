@@ -99,7 +99,7 @@ public final class ServerEvents {
                 // (5.27.0) try/catch POR JOGADOR: um problema num participante não pode
                 // desligar o tick dos outros (era isso que fazia "às vezes não acontece nada").
                 try {
-                    VampiroSistema.tick(p);
+                    // (5.78.37) o vampiro saiu do mod
                 } catch (Throwable t) {
                     RPTagMod.LOGGER.warn("RP Tag: tick do vampiro falhou para " + p.getName().getString(), t);
                 }
@@ -131,13 +131,6 @@ public final class ServerEvents {
                 event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
                 return;
             }
-            if (VazioReino.interagir(p, event.getPos())) {
-                event.setCanceled(true);          // não abre baú/usa item à toa
-                event.setUseBlock(net.neoforged.neoforge.common.util.TriState.FALSE);
-                event.setUseItem(net.neoforged.neoforge.common.util.TriState.FALSE);
-                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-                return;
-            }
             // (5.33.0) A PEDRA DO RETORNO — o portal da sala do Julgamento só nasce do clique
             // nela (pedido 90). O clique é consumido para o bloco não fazer mais nada.
             if (JuizoFinal.usarGerador(p, event.getPos())) {
@@ -165,7 +158,7 @@ public final class ServerEvents {
             net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) {
         try {
             if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel sl)
-                    || !VazioReino.ehVazio(sl)) {
+                    || !sl.dimension().equals(NeptuneEventos.CHAVE_EXILIO_PUBLICA)) {
                 return;
             }
             // (5.22.0) NADA NASCE NO VAZIO — nem enderman. O dono: "tira eles e deixa
@@ -253,7 +246,7 @@ public final class ServerEvents {
             }
             var fonte = event.getSource();
             boolean doVoid = fonte.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD);
-            if (doVoid && VazioReino.estaCaindo(p.getUUID())) {
+            if (doVoid && false) {   // (5.78.37) a contagem do vazio saiu
                 event.setCanceled(true);          // o vazio espera a contagem
             }
         } catch (Throwable t) {
@@ -266,39 +259,12 @@ public final class ServerEvents {
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             NeptuneEventos.avisarRespawn(p.getUUID());
-            // (5.20.0) MORREU NO VAZIO? CONTINUA NO VAZIO.
-            // O dono: "se o player morrer la dentro ele continua la dentro". Antes o respawn
-            // devolvia a pessoa pro overworld (ou pro spawn do mundo), o que esvaziava o
-            // exílio: morrer era a saída de graça.
-            try {
-                if (VazioReino.consumirMorteNoVazio(p.getUUID())) {
-                    var nv = p.getServer().getLevel(NeptuneEventos.CHAVE_EXILIO_PUBLICA);
-                    if (nv != null) {
-                        var chegada = VazioReino.chegada(nv);
-                        p.teleportTo(nv, chegada.x, chegada.y, chegada.z,
-                                java.util.Set.of(), p.getYRot(), p.getXRot());
-                        p.setHealth(p.getMaxHealth());     // volta de pé, não com 0 de vida
-                        p.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                                "\u00a78O vazio não devolve ninguém.\u00a7r \u00a77Você acordou de novo "
-                                        + "na praça \u2014 ainda dentro dele."), false);
-                    }
-                }
-            } catch (Throwable t) {
-                RPTagMod.LOGGER.warn("RP Tag: respawn no vazio falhou (o jogo segue)", t);
-            }
         }
     }
 
     /** (5.20.0) anota a morte para saber, no respawn, que ela foi DENTRO do vazio. */
     @SubscribeEvent
     public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-        try {
-            if (event.getEntity() instanceof ServerPlayer p && VazioReino.ehVazio(p.level())) {
-                VazioReino.marcarMorteNoVazio(p.getUUID());
-            }
-        } catch (Throwable t) {
-            RPTagMod.LOGGER.warn("RP Tag: marcação de morte no vazio falhou", t);
-        }
         // (5.36.0) TODA morte de jogador grava a dimensão: é isso que faz o respawn devolver a
         // pessoa para o lugar certo (morrer no Juízo = continuar no Juízo; morrer no vazio =
         // continuar no vazio; morrer no mundo = mundo).
@@ -322,7 +288,6 @@ public final class ServerEvents {
     public static void onChunkLoad(net.neoforged.neoforge.event.level.ChunkEvent.Load event) {
         try {
             if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel sl) {
-                VazioReino.aoCarregarChunk(sl, event.getChunk().getPos().x, event.getChunk().getPos().z);
             }
         } catch (Throwable t) {
             RPTagMod.LOGGER.warn("RP Tag: relevo do chunk falhou (o jogo segue)", t);
@@ -512,7 +477,6 @@ public final class ServerEvents {
     public static void onTrocarDimensao(PlayerEvent.PlayerChangedDimensionEvent event) {
         try {
             if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                VazioLugares.aoTrocarDimensao(sp, event.getFrom(), event.getTo());
             }
         } catch (Throwable t) {
             RPTagMod.LOGGER.warn("RP Tag: troca de dimensao (aviso de lugar) falhou", t);
@@ -530,72 +494,6 @@ public final class ServerEvents {
     /** marcador do último tique em que conferimos a lista inteira. */
     private static long proximaConferencia;
 
-    /**
-     * (5.41.0) O dono: <i>"a powerwheel aparece mesmo sem o player ter o vazio ligado,
-     * corrija isso"</i>.
-     *
-     * <p>A roda de poderes ({@code client/PoderLeque}, tecla R) abria para qualquer jogador:
-     * o servidor só recusava na hora de soltar o poder. Agora o servidor manda o estado de
-     * acesso ({@link VazioAcessoPayload}) e o cliente <b>nem desenha</b> a roda de quem não
-     * tem o dom. Quem decide continua sendo {@link VazioPoderes#temPoder} — o cliente nunca
-     * decide sozinho.
-     */
-    @SubscribeEvent
-    public static void enviarAcessoAosPoderes(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
-        try {
-            var servidor = event.getServer();
-            long tique = servidor.getTickCount();
-            // a cada 20 ticks (1 s) conferimos todo mundo: pega entrar/sair do vazio, virar
-            // ADM e qualquer caminho que eu não tenha coberto com evento próprio
-            if (tique < proximaConferencia) {
-                return;
-            }
-            proximaConferencia = tique + 20L;
-            for (ServerPlayer p : servidor.getPlayerList().getPlayers()) {
-                boolean pode = VazioPoderes.temPoder(p);
-                Boolean antes = ACESSO_ENVIADO.get(p.getUUID());
-                if (antes == null || antes != pode) {
-                    ACESSO_ENVIADO.put(p.getUUID(), pode);
-                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
-                            new VazioAcessoPayload(pode));
-                }
-            }
-            // limpa quem saiu (o mapa não pode crescer pra sempre)
-            ACESSO_ENVIADO.keySet().removeIf(id -> servidor.getPlayerList().getPlayer(id) == null);
-        } catch (Throwable t) {
-            RPTagMod.LOGGER.warn("RP Tag: mandar o acesso aos poderes falhou", t);
-        }
-    }
-
-    /** no login, o cliente recebe o estado na hora (antes da primeira conferida). */
-    @SubscribeEvent
-    public static void acessoNoLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        try {
-            if (event.getEntity() instanceof ServerPlayer p) {
-                boolean pode = VazioPoderes.temPoder(p);
-                ACESSO_ENVIADO.put(p.getUUID(), pode);
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
-                        new VazioAcessoPayload(pode));
-            }
-        } catch (Throwable t) {
-            RPTagMod.LOGGER.warn("RP Tag: mandar o acesso aos poderes no login falhou", t);
-        }
-    }
-
-    /** ao trocar de dimensão (entrar/sair do vazio e do reino), confere na hora. */
-    @SubscribeEvent
-    public static void acessoNaTrocaDeDimensao(PlayerEvent.PlayerChangedDimensionEvent event) {
-        try {
-            if (event.getEntity() instanceof ServerPlayer p) {
-                boolean pode = VazioPoderes.temPoder(p);
-                ACESSO_ENVIADO.put(p.getUUID(), pode);
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
-                        new VazioAcessoPayload(pode));
-            }
-        } catch (Throwable t) {
-            RPTagMod.LOGGER.warn("RP Tag: mandar o acesso aos poderes na troca de dimensao falhou", t);
-        }
-    }
 
     @SubscribeEvent
     public static void limparEstadoDoJuizo(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -615,7 +513,6 @@ public final class ServerEvents {
         // As lore zones voltam a aparecer na proxima sessao.
         LoreZones.clearSeen(event.getEntity().getUUID());
         // (5.23.0) e os avisos de lugar do vazio esquecem onde a pessoa estava
-        VazioLugares.esquecer(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer saiu) {
             Casas.aoSair(saiu); // (5.78.37)
         }
@@ -637,7 +534,6 @@ public final class ServerEvents {
             // (5.17.1) É A ANIMAÇÃO NO CORPO (no mundo), padrão de todo jogador:
             // nada de tela cheia e nada de comando — sempre que alguém sai do jogo.
             // (5.12.0) se ele estava no meio da contagem do vazio, solta a gravidade
-            dev.rptag.VazioReino.soltarCaindo(saiu);
             dev.rptag.NeptuneEventos.saidaAutomatica(saiu);
         } catch (Throwable t) {
             dev.rptag.RPTagMod.LOGGER.warn("RP Tag: animacao de saida falhou ({})", t.toString());

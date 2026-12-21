@@ -103,14 +103,6 @@
       }
     ]
   },
-  "fita": {
-    "sounds": [
-      {
-        "name": "rptag:fita",
-        "stream": false
-      }
-    ]
-  },
   "infeccao_aviso": {
     "sounds": [
       {

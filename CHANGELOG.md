@@ -1,5 +1,29 @@
 # Changelog
 
+## 5.78.39 — Limpeza para o SMP novo: saem os poderes, o vampiro, as relíquias e o avisar2 — 2026-12-21
+
+Pedido do dono: tirar Yu-Maho, Macaco, Vazio, Arco-íris, Gravidade, Radiação e todos os poderes; o vampiro e
+tudo dele; as relíquias; e o /rp admin avisar2 inteiro. Ficam os eventos, o /rp admin e o /rp admin avisar.
+
+- **Saíram (código + texturas + dados):**
+  - Poderes/auras: pacote `aura` (Gilgamesh/armas douradas, Iluminação, Radiação, Arco-íris/Prisma, Gravidade
+    e andar nas paredes, Macaco e rugido, Rei), `king` (Rei de Amarelo + Carcosa), `yumaho` (+ dimensão branca).
+  - Vazio: reino, poderes, leque/roda de poderes, portal, almas, auras, raios e rastro, Fragmento do Vazio,
+    comando `/vazio`, dimensão `rptag:vazio` (antiga).
+  - Vampiro: pacote `vampire`, sistema/atributo `rptag:vampiro`, visão de vampiro, Amuleto do Eclipse, morcego,
+    frascos de sangue e receitas; comandos `/rp admin vampiro` e `/rp admin eclipse dar`.
+  - Relíquias: as 7 runas, Oitavo Selo, roda, ritual do Forbidden & Arcanus e o slot do Curios; Sol
+    (Chama Celestial, modos, tecla Z), Escudo Carmesim e Bastão Tecnológico.
+  - **/rp admin avisar2 inteiro** (Louco, Tolo, Marinheiro, Espectador, cartas de tarô) e a **Fita** (item,
+    comando `/rp admin fita` e aviso).
+- **Ficaram:** balões, `/balao`, adesivos, `/titulo`, nametag/TAB, `/rp admin` e **todos os estilos do
+  `/rp admin avisar`** (incluindo sol/sculk/libertação, que agora têm a ligação própria `AnnounceSetup`),
+  eventos (**eclipse** e **terremoto** com o visual do céu carmesim), Juízo (com o bloco Escuridão como portal),
+  lorezones, vidas canônicas, AFK, ficha, tablet, Axion, ciberpsicose, núcleo vial e porte de arma.
+- O exílio continua existindo para o "engolir" do terremoto, agora como dimensão escura simples (sem o reino).
+- Dependências opcionais de CPM e Curios saíram do mod (ninguém mais usa).
+- Rede: canal v23 (cliente e servidor precisam da mesma versão).
+
 ## 5.78.36 — Mod mais leve (otimização de tamanho, nada removido) — 2026-12-18
 
 - **Recursos 30 → 25 MB** sem tirar nenhuma função:

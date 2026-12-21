@@ -25,30 +25,6 @@ public final class ClientPayloadHandler {
         context.enqueueWork(() -> TabletClientEvents.receive(payload));
     }
 
-    /** (5.13.0) estado do portal do vazio: o cliente desenha o vórtice e as colunas. */
-    public static void handleVazioPortal(final dev.rptag.VazioPortalPayload payload,
-                                         final IPayloadContext context) {
-        context.enqueueWork(() -> {
-            try {
-                VazioPortalFx.receber(payload);
-            } catch (Throwable erro) {
-                dev.rptag.RPTagMod.LOGGER.warn("RP Tag: estado do portal do vazio falhou", erro);
-            }
-        });
-    }
-
-    /** (5.13.6) posições das almas vazias: o cliente desenha o corpo delas. */
-    public static void handleVazioAlmas(final dev.rptag.VazioAlmasPayload payload,
-                                        final IPayloadContext context) {
-        context.enqueueWork(() -> {
-            try {
-                VazioAlmasFx.receber(payload);
-            } catch (Throwable erro) {
-                dev.rptag.RPTagMod.LOGGER.warn("RP Tag: almas do vazio falharam", erro);
-            }
-        });
-    }
-
     public static void handleSync(final SyncRPStatePayload payload, final IPayloadContext context) {
         context.enqueueWork(() -> {
             ClientRPStates.set(payload.playerId(), payload.inRp());
@@ -141,17 +117,6 @@ public final class ClientPayloadHandler {
         context.enqueueWork(() -> ClientBubbleCache.TYPEWRITER = payload.on());
     }
 
-    /** (3.44.0) MEDO: liga a tremedeira + vinheta neste cliente. */
-    /**
-     * (5.25.1) a MORTE: o servidor diz se ela é de vida canônica. Se não for (morte fora de RP),
-     * o cliente troca a tela do jogo pela {@link MorteTelaRp} — escurece e sobram os botões.
-     */
-    /** (5.26.0) o servidor diz que o vampiro está na noite dele: acende a visão de vampiro. */
-    public static void handleVampiroNoite(final dev.rptag.VampiroNoitePayload payload,
-            final IPayloadContext context) {
-        context.enqueueWork(() -> dev.rptag.client.VisaoVampiroFx.definir(payload.noite()));
-    }
-
     public static void handleMorte(final dev.rptag.MorteRpPayload payload, final IPayloadContext context) {
         context.enqueueWork(() -> MorteTelaRp.definirMorte(payload.canon(), payload.sol()));
     }
@@ -163,35 +128,6 @@ public final class ClientPayloadHandler {
     /** (3.44.0) AVISO: texto GRANDE no centro da tela. */
     public static void handleScreenText(final ScreenTextPayload payload, final IPayloadContext context) {
         context.enqueueWork(() -> ClientEffects.startScreenText(payload.text(), payload.seconds(), payload.style()));
-    }
-
-    /** (5.29.0) os poderes do vazio e o portal do juízo (geometria, não partícula). */
-    public static void handleVazioPoder(final dev.rptag.VazioPoderPayload payload,
-            final IPayloadContext context) {
-        context.enqueueWork(() -> {
-            try {
-                VazioPoderFx.receber(payload);
-            } catch (Throwable erro) {
-                dev.rptag.RPTagMod.LOGGER.warn("RP Tag: efeito de poder do vazio falhou", erro);
-            }
-        });
-    }
-
-    /**
-     * (5.41.0) o servidor diz se este jogador tem o dom dos poderes do vazio.
-     *
-     * <p>O leque (tecla R) só abre para quem tem — antes ele abria para todo mundo e o
-     * servidor recusava na hora de soltar. Ver {@code PoderLeque.podeUsar}.
-     */
-    public static void handleVazioAcesso(final dev.rptag.VazioAcessoPayload payload,
-            final IPayloadContext context) {
-        context.enqueueWork(() -> {
-            try {
-                dev.rptag.client.PoderLeque.definirAcesso(payload.pode());
-            } catch (Throwable erro) {
-                dev.rptag.RPTagMod.LOGGER.warn("RP Tag: acesso aos poderes falhou", erro);
-            }
-        });
     }
 
     /** (5.17.0) a barra de progressão do HUD (o ADM manda rótulo, valor e cores). */

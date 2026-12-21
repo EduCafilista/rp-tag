@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/shield",
-  "overrides": [
-    { "predicate": { "blocking": 1 }, "model": "rptag:item/escudo_carmesim_blocking" }
-  ]
-}

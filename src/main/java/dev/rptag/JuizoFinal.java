@@ -672,12 +672,7 @@ public final class JuizoFinal {
             double vy = base.getY() + 2.2D;
             double vz = base.getZ() + 0.55D;
             for (ServerPlayer outro : sala.players()) {
-                try {
-                    PacketDistributor.sendToPlayer(outro,
-                            new VazioPoderPayload(4, vx, vy, vz, 0.0D, 0.0D, 0.0D));
-                } catch (Throwable ignorado) {
-                    // jogador de teste: sem conexão
-                }
+                // (5.78.37) o efeito do vazio saiu; ficam só as partículas
             }
             sala.playSound(null, base, net.minecraft.sounds.SoundEvents.PORTAL_TRIGGER,
                     net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.6F);
@@ -721,7 +716,6 @@ public final class JuizoFinal {
             ServerLevel sala = (ServerLevel) p.level();
             BlockPos base = ancoraPortao(sala);
             double vx = base.getX() + 0.5D, vy = base.getY() + 2.2D, vz = base.getZ() + 0.55D;
-            PacketDistributor.sendToPlayer(p, new VazioPoderPayload(4, vx, vy, vz, 0.0D, 0.0D, 0.0D));
             sala.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL,
                     vx, vy, vz, 40, 1.2D, 1.8D, 0.3D, 0.03D);
         } catch (Throwable t) {

@@ -27,18 +27,11 @@ public final class ClientGuiLayers {
     private ClientGuiLayers() {
     }
 
-    /** (5.31.0) as teclas do leque (R abre, X repete) — aparecem em Opções → Controles. */
-    @SubscribeEvent
-    public static void onRegisterKeys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) {
-        seguro("teclas_do_leque", () -> PoderLeque.registrarTeclas(event));
-    }
-
     @SubscribeEvent
     public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         // (3.92.0) ASCENSÃO: camada do FX cinematográfico (pilar de luz,
         // asas, hexagrama, letras caindo) — a mensagem vem do comando
         // (5.31.0) o LEQUE DE HABILIDADES do vazio (tecla R)
-        seguro("leque_poderes", () -> PoderLeque.registrarCamada(event));
         seguro("divino_aviso_fx", () -> DivinoAvisoFx.registrar(event));
         // (3.93.0) CHAMADO DO ABISMO: camada do FX do demoniaco (mandibulas,
         // fissuras de lava, pentagrama, chifres, olho) — mensagem do comando
@@ -66,18 +59,6 @@ public final class ClientGuiLayers {
         // cyberpunk: estatica, humanidade caindo, vidro estilhacando, ECG)
         seguro("ciberpsicose_aviso_fx", () -> CiberpsicoseAvisoFx.registrar(event));
         // (5.14.0) os tres avisos do dono: Louco, Marinheiro (Enforcado) e Espectador (Justica)
-        seguro("louco_aviso_fx", () -> LoucoAvisoFx.registrar(event));
-        seguro("marinheiro_aviso_fx", () -> MarinheiroAvisoFx.registrar(event));
-        seguro("espectador_aviso_fx", () -> EspectadorAvisoFx.registrar(event));
-        seguro("eremita_aviso_fx", () -> EremitaAvisoFx.registrar(event));
-        seguro("julgamento_aviso_fx", () -> JulgamentoAvisoFx.registrar(event));
-        seguro("lua_aviso_fx", () -> LuaAvisoFx.registrar(event));
-        seguro("mago_aviso_fx", () -> MagoAvisoFx.registrar(event));
-        seguro("morte_tarot_aviso_fx", () -> MorteTarotAvisoFx.registrar(event));
-        seguro("sol_tarot_aviso_fx", () -> SolTarotAvisoFx.registrar(event));
-        seguro("torre_aviso_fx", () -> TorreAvisoFx.registrar(event));
-        seguro("estrela_aviso_fx", () -> EstrelaAvisoFx.registrar(event));
-        seguro("tolo_aviso_fx", () -> ToloAvisoFx.registrar(event));
         // (5.5.0) estilo 15 = ENERGIA "Anomalia de Entropia" (raios, plasma
         // roxo, glitch, medidor de entropia) — protótipo do dono
         seguro("energia_aviso_fx", () -> EnergiaAvisoFx.registrar(event));
@@ -92,12 +73,10 @@ public final class ClientGuiLayers {
         // (5.7.0) ANIMAÇÃO DE SAÍDA do jogador (sprite dissolvendo em código)
         seguro("saida_player_fx", () -> SaidaPlayerFx.registrar(event));
         // (5.17.0) 37 = FITA CASSETE (o aviso que a fita toca)
-        seguro("fita_aviso_fx", () -> FitaAvisoFx.registrar(event));
         // (5.24.3) 38 = INFECCAO (veias + olho + FORCA x SANIDADE) e 39 = a variante Minecraft
         // (5.26.0) a visão de vampiro (clarão prateado no escuro, quando o servidor avisa).
         // (5.26.1) registrada AQUI e em nenhum outro lugar — ela já esteve anotada com
         // @EventBusSubscriber também, e o NeoForge derrubou o cliente por camada repetida.
-        seguro("visao_vampiro", () -> VisaoVampiroFx.registrar(event));
         seguro("infeccao_aviso_fx", () -> InfeccaoAvisoFx.registrar(event));
         seguro("infeccao2aviso_fx", () -> Infeccao2AvisoFx.registrar(event));
         // (5.17.0) a BARRA que fica sempre na tela e a AXION no canto inferior direito
@@ -126,10 +105,6 @@ public final class ClientGuiLayers {
         event.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath(RPTagMod.MODID, "aviso_hud"),
                 (g, delta) -> ClientEffects.desenhaAviso(g));
-        // (5.36.0) o selo do poder ARMADO (ícone + nome + recarga) no canto da tela
-        event.registerAboveAll(
-                ResourceLocation.fromNamespaceAndPath(RPTagMod.MODID, "poder_armado"),
-                (g, delta) -> PoderLeque.desenharHud(g));
         // (3.77.0) BANNER da vida canônica (na camada oficial = com shaders)
         event.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath(RPTagMod.MODID, "canon_banner"),
