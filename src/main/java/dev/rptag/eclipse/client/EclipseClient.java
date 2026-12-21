@@ -355,25 +355,19 @@ public final class EclipseClient {
         vc.addVertex(m, x0, y, z0).setColor(c);
     }
 
-    /** quad com textura no plano do sol, centrado em (cx,cz), girado {@code ang} rad, tingido. */
+    /**
+     * quad com textura no plano do sol, centrado em (cx,cz), girado {@code ang} rad, tingido.
+     * (5.78.43) desenhado como o sol do vanilla (sem névoa, somando luz) — antes a névoa deixava o
+     * brilho cinza e ele cobria o sol.
+     */
     private static void textura(MultiBufferSource.BufferSource buf, ResourceLocation tex, PoseStack.Pose pose,
                                 float cx, float cz, float r, float ang, int a, int rr, int gg, int bb) {
         if (a <= 2) return;
-        RenderType rt = RenderType.entityTranslucentEmissive(tex);
-        VertexConsumer vc = buf.getBuffer(rt);
         float c = Mth.cos(ang) * r, s = Mth.sin(ang) * r;
-        float[][] q = {{-c + s, -s - c, 0, 1}, {c + s, s - c, 1, 1}, {c - s, s + c, 1, 0}, {-c - s, -s + c, 0, 0}};
-        int ovU = OverlayTexture.NO_OVERLAY & 0xFFFF, ovV = (OverlayTexture.NO_OVERLAY >> 16) & 0xFFFF;
         float y = 99.5F;
-        for (int i = 0; i < 4; i++) canto(vc, pose, cx + q[i][0], y, cz + q[i][1], q[i][2], q[i][3], ovU, ovV, a, rr, gg, bb);
-        for (int i = 3; i >= 0; i--) canto(vc, pose, cx + q[i][0], y, cz + q[i][1], q[i][2], q[i][3], ovU, ovV, a, rr, gg, bb);
-        buf.endBatch(rt);
-    }
-
-    private static void canto(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float u, float v,
-                              int ovU, int ovV, int a, int rr, int gg, int bb) {
-        vc.addVertex(pose, x, y, z).setColor(rr, gg, bb, Math.min(255, a)).setUv(u, v)
-                .setUv1(ovU, ovV).setUv2(240, 240).setNormal(0.0F, -1.0F, 0.0F);
+        float[][] q = {{cx - c + s, y, cz - s - c, 0, 1}, {cx + c + s, y, cz + s - c, 1, 1},
+                {cx + c - s, y, cz + s + c, 1, 0}, {cx - c - s, y, cz - s + c, 0, 0}};
+        dev.rptag.ceu.client.CeuDesenho.quad(tex, pose.pose(), q, a, rr, gg, bb, true, false);
     }
 
     private static int argb(int a, int r, int g, int b) {

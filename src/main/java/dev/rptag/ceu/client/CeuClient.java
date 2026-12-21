@@ -545,7 +545,7 @@ public final class CeuClient {
         VertexConsumer vc = buf.getBuffer(rt);
         if (on > 0.01F) auroras(vc, m, on, t, c, 1.0F);
         buf.endBatch(rt);
-        if (b > 0.01F) brasaoNoCeu(buf, pose, c, -yawEscolha + 180.0F, 42.0F, 38.0F, b, t);
+        if (b > 0.01F) brasaoNoCeu(buf, pose, c, yawEscolha + 180.0F, 42.0F, 38.0F, b, t);
     }
 
     /** o brasão no céu com brilho e círculo girando atrás. */
@@ -723,7 +723,6 @@ public final class CeuClient {
                 quadMundo(buf, TEX_LANTERNA, pp, 0.55F, (int) (255 * a), 255, (int) (235 * tremula), 200);
                 pose.popPose();
             }
-            buf.endBatch();
         } catch (Throwable erro) {
             desligado = true;
             RPTagMod.LOGGER.error("RP Tag: lanternas desligadas nesta sessão", erro);
@@ -887,6 +886,11 @@ public final class CeuClient {
         return ((int) Mth.lerp(k, r(a), r(b)) << 16) | ((int) Mth.lerp(k, g(a), g(b)) << 8) | (int) Mth.lerp(k, b(a), b(b));
     }
 
+    /** brilho, círculo e raios somam luz; brasão, lua e lanterna são opacos com alfa. */
+    private static boolean aditiva(ResourceLocation tex) {
+        return tex == TEX_BRILHO || tex == TEX_CIRCULO || tex == TEX_RAIOS;
+    }
+
     /** quad com textura num ponto do céu (yaw/elev), de frente para quem olha, girado {@code ang}. */
     private static void ceuQuad(MultiBufferSource.BufferSource buf, ResourceLocation tex, PoseStack pose, float yaw, float elev,
                                 float w, float h, float ang, int a, int rr, int gg, int bb) {
@@ -894,19 +898,13 @@ public final class CeuClient {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(-yaw));
         pose.mulPose(Axis.XP.rotationDegrees(-(90.0F - elev)));
-        RenderType rt = RenderType.entityTranslucentEmissive(tex);
-        VertexConsumer vc = buf.getBuffer(rt);
-        PoseStack.Pose pp = pose.last();
         float c = Mth.cos(ang), s = Mth.sin(ang);
         float hw = w * 0.5F, hh = h * 0.5F;
-        // cantos (x, z) do quad no plano y = 99: cima-esq, cima-dir, baixo-dir, baixo-esq
+        // cantos (x, z) no plano y = 99: cima-esq, cima-dir, baixo-dir, baixo-esq
         float[][] q = {{-hw, hh, 0, 0}, {hw, hh, 1, 0}, {hw, -hh, 1, 1}, {-hw, -hh, 0, 1}};
-        int ovU = OverlayTexture.NO_OVERLAY & 0xFFFF, ovV = (OverlayTexture.NO_OVERLAY >> 16) & 0xFFFF;
-        float[][] g2 = new float[4][];
-        for (int i = 0; i < 4; i++) g2[i] = new float[]{q[i][0] * c - q[i][1] * s, q[i][0] * s + q[i][1] * c, q[i][2], q[i][3]};
-        for (int i = 0; i < 4; i++) canto(vc, pp, g2[i][0], 99.0F, g2[i][1], g2[i][2], g2[i][3], ovU, ovV, a, rr, gg, bb);
-        for (int i = 3; i >= 0; i--) canto(vc, pp, g2[i][0], 99.0F, g2[i][1], g2[i][2], g2[i][3], ovU, ovV, a, rr, gg, bb);
-        buf.endBatch(rt);
+        float[][] v = new float[4][];
+        for (int i = 0; i < 4; i++) v[i] = new float[]{q[i][0] * c - q[i][1] * s, 99.0F, q[i][0] * s + q[i][1] * c, q[i][2], q[i][3]};
+        CeuDesenho.quad(tex, pose.last().pose(), v, a, rr, gg, bb, aditiva(tex), false);
         pose.popPose();
     }
 
@@ -914,37 +912,19 @@ public final class CeuClient {
     private static void textura(MultiBufferSource.BufferSource buf, ResourceLocation tex, PoseStack.Pose pose, float y,
                                 float w, float h, float ang, int a, int rr, int gg, int bb) {
         if (a <= 2) return;
-        RenderType rt = RenderType.entityTranslucentEmissive(tex);
-        VertexConsumer vc = buf.getBuffer(rt);
         float c = Mth.cos(ang), s = Mth.sin(ang), hw = w * 0.5F, hh = h * 0.5F;
         float[][] q = {{-hw, -hh, 0, 0}, {hw, -hh, 1, 0}, {hw, hh, 1, 1}, {-hw, hh, 0, 1}};
-        int ovU = OverlayTexture.NO_OVERLAY & 0xFFFF, ovV = (OverlayTexture.NO_OVERLAY >> 16) & 0xFFFF;
-        for (int i = 0; i < 4; i++) canto(vc, pose, q[i][0] * c - q[i][1] * s, y, q[i][0] * s + q[i][1] * c, q[i][2], q[i][3], ovU, ovV, a, rr, gg, bb);
-        for (int i = 3; i >= 0; i--) canto(vc, pose, q[i][0] * c - q[i][1] * s, y, q[i][0] * s + q[i][1] * c, q[i][2], q[i][3], ovU, ovV, a, rr, gg, bb);
-        buf.endBatch(rt);
+        float[][] v = new float[4][];
+        for (int i = 0; i < 4; i++) v[i] = new float[]{q[i][0] * c - q[i][1] * s, y, q[i][0] * s + q[i][1] * c, q[i][2], q[i][3]};
+        CeuDesenho.quad(tex, pose.pose(), v, a, rr, gg, bb, aditiva(tex), false);
     }
 
-    /** quad virado para a câmera, no mundo (lanternas). */
+    /** quad virado para a câmera, no mundo (lanternas): respeita os blocos na frente. */
     private static void quadMundo(MultiBufferSource.BufferSource buf, ResourceLocation tex, PoseStack.Pose pose, float r,
                                   int a, int rr, int gg, int bb) {
         if (a <= 2) return;
-        VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(tex));
-        int ovU = OverlayTexture.NO_OVERLAY & 0xFFFF, ovV = (OverlayTexture.NO_OVERLAY >> 16) & 0xFFFF;
-        float[][] q = {{-r, r, 0, 0}, {r, r, 1, 0}, {r, -r, 1, 1}, {-r, -r, 0, 1}};
-        for (int i = 0; i < 4; i++) cantoXY(vc, pose, q[i][0], q[i][1], q[i][2], q[i][3], ovU, ovV, a, rr, gg, bb);
-        for (int i = 3; i >= 0; i--) cantoXY(vc, pose, q[i][0], q[i][1], q[i][2], q[i][3], ovU, ovV, a, rr, gg, bb);
-    }
-
-    private static void canto(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float u, float v,
-                              int ovU, int ovV, int a, int rr, int gg, int bb) {
-        vc.addVertex(pose, x, y, z).setColor(rr, gg, bb, Math.min(255, a)).setUv(u, v)
-                .setUv1(ovU, ovV).setUv2(240, 240).setNormal(0.0F, -1.0F, 0.0F);
-    }
-
-    private static void cantoXY(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float u, float v,
-                                int ovU, int ovV, int a, int rr, int gg, int bb) {
-        vc.addVertex(pose, x, y, 0).setColor(rr, gg, bb, Math.min(255, a)).setUv(u, v)
-                .setUv1(ovU, ovV).setUv2(240, 240).setNormal(0.0F, 0.0F, 1.0F);
+        float[][] v = {{-r, r, 0, 0, 0}, {r, r, 0, 1, 0}, {r, -r, 0, 1, 1}, {-r, -r, 0, 0, 1}};
+        CeuDesenho.quad(tex, pose.pose(), v, a, rr, gg, bb, aditiva(tex), true);
     }
 
     // ------------------------------------------------------------------ utilidades

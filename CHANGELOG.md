@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.78.43
+- ECLIPSE CONSERTADO: o brilho em volta do sol era desenhado com a tinta de entidade, que passa pela névoa; no céu azul ele virava um disco cinza que escondia o sol e a lua parecia uma barra preta solta. Agora as texturas do céu são desenhadas como o sol do vanilla (sem névoa, somando luz).
+- O mesmo conserto vale para todos os eventos novos (brasões, lua, cometa, fenda, lanternas).
+- Chapéu Seletor: o brasão aparece na frente de quem vê (estava nas costas).
+
 ## 5.78.42
 - EVENTOS DO CÉU do SMP no jogo (os da prévia): `/rp admin evento estrelas | aurora <casa> | lua [cor] | cometa | fenda | lanternas | taca <velmore> <phoenix> <drakoria> <draven>`, todos com `[minutos] [raio]`; `/rp admin evento parar` acaba qualquer um.
 - As casas agora são 4, com os brasões reais: Velmore (corvo, roxo), Phoenix (fênix, laranja e dourado), Drakoria (dragão, verde e azul), Draven (lobo, off-white, vermelho e preto).
