@@ -40,14 +40,19 @@ public final class ModNetworking {
         // (5.61.0) v20: FICHA_SKIN (a skin que fica guardada no tablet)
         // (5.62.0) v21: ROAR (a tecla do rugido) e ROAR_FX (a onda sonora no cliente)
         // (5.78.0) v22: entraram os canais do YU-MAHO (yu_action / yu_fx)
-        PayloadRegistrar registrar = event.registrar("23");   // (5.78.37) v23: saíram poderes/vazio/vampiro/runas
-        registrar.playToClient(TabletSyncPayload.TYPE, TabletSyncPayload.STREAM_CODEC,
-                ClientPayloadHandler::handleTablet);
+        // (5.78.41) v24: o TABLET virou o PERGAMINHO (pergaminho_sync/update/pedido e o mural)
+        PayloadRegistrar registrar = event.registrar("24");
+        registrar.playToClient(PergaminhoSyncPayload.TYPE, PergaminhoSyncPayload.STREAM_CODEC,
+                ClientPayloadHandler::handlePergaminho);
+        registrar.playToClient(MuralPayload.TYPE, MuralPayload.STREAM_CODEC,
+                ClientPayloadHandler::handleMural);
+        registrar.playToServer(PergaminhoPedidoPayload.TYPE, PergaminhoPedidoPayload.STREAM_CODEC,
+                PergaminhoService::handlePedido);
         // (5.61.0) a skin que o jogador esta usando (o cliente ve; o servidor guarda na ficha)
         registrar.playToServer(FichaSkinPayload.TYPE, FichaSkinPayload.STREAM_CODEC,
-                TabletService::handleSkin);
-        registrar.playToServer(TabletUpdatePayload.TYPE, TabletUpdatePayload.STREAM_CODEC,
-                TabletService::handleUpdate);
+                PergaminhoService::handleSkin);
+        registrar.playToServer(PergaminhoUpdatePayload.TYPE, PergaminhoUpdatePayload.STREAM_CODEC,
+                PergaminhoService::handleUpdate);
         registrar.playToClient(SyncRPStatePayload.TYPE, SyncRPStatePayload.STREAM_CODEC,
                 ClientPayloadHandler::handleSync);
         registrar.playToClient(PersonaSyncPayload.TYPE, PersonaSyncPayload.STREAM_CODEC,

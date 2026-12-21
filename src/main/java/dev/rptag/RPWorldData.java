@@ -251,8 +251,8 @@ public final class RPWorldData extends SavedData {
             return existente;
         }
         FichaRegistro inicial = FichaRegistro.inicial(getPersona(id));
-        if (existente != null && existente.tabletEntregue()) {
-            inicial = inicial.comTabletEntregue();
+        if (existente != null && existente.entregue()) {
+            inicial = inicial.comEntregue();
         }
         fichas.put(id, inicial);
         setDirty();
@@ -267,6 +267,11 @@ public final class RPWorldData extends SavedData {
     public void setFicha(UUID id, FichaRegistro ficha) {
         fichas.put(id, ficha);
         setDirty();
+    }
+
+    /** (5.78.41) todos os pergaminhos (só leitura): o Mural dos alunos sai daqui. */
+    public Map<UUID, FichaRegistro> todasFichas() {
+        return java.util.Collections.unmodifiableMap(fichas);
     }
 
     public boolean hasConfirmedFicha(UUID id) {

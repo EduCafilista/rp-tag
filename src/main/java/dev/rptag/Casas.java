@@ -107,11 +107,27 @@ public final class Casas {
                 p.refreshTabListName();
             }
             if (!ULTIMA.containsKey(id) || !Objects.equals(ULTIMA.get(id), casa)) {
+                String antes = ULTIMA.get(id);
+                boolean primeiraVez = !ULTIMA.containsKey(id);
                 ULTIMA.put(id, casa);
+                PergaminhoService.lembrarCasa(p);
+                // (5.78.41) foi ESCOLHIDO agora pelo Chapéu Seletor (não tinha casa e passou a ter)
+                if (!primeiraVez && antes == null && casa != null) {
+                    aoSerEscolhido(p, casa);
+                }
                 p.refreshDisplayName();
                 p.refreshTabListName();
                 PacketDistributor.sendToAllPlayers(new CasaSyncPayload(id, casa == null ? "" : casa));
             }
+        }
+    }
+
+    /** gancho para o evento do céu quando alguém é escolhido (ver CeuDasCasas). */
+    static void aoSerEscolhido(ServerPlayer p, String casa) {
+        try {
+            CeuDasCasas.escolhido(p, casa);
+        } catch (Throwable t) {
+            dev.rptag.RPTagMod.LOGGER.warn("RP Tag: evento da casa falhou", t);
         }
     }
 

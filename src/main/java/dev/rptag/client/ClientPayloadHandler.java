@@ -19,10 +19,15 @@ public final class ClientPayloadHandler {
     private ClientPayloadHandler() {
     }
 
-    /** (5.2.0) tablet Neptune: estado da ficha chega do servidor. */
-    public static void handleTablet(dev.rptag.TabletSyncPayload payload,
-                                    net.neoforged.neoforge.network.handling.IPayloadContext context) {
-        context.enqueueWork(() -> TabletClientEvents.receive(payload));
+    /** (5.78.41) pergaminho e mural chegam do servidor. */
+    public static void handlePergaminho(dev.rptag.PergaminhoSyncPayload payload,
+            net.neoforged.neoforge.network.handling.IPayloadContext context) {
+        context.enqueueWork(() -> PergaminhoClientEvents.receive(payload));
+    }
+
+    public static void handleMural(dev.rptag.MuralPayload payload,
+            net.neoforged.neoforge.network.handling.IPayloadContext context) {
+        context.enqueueWork(() -> PergaminhoClientEvents.receiveMural(payload));
     }
 
     public static void handleSync(final SyncRPStatePayload payload, final IPayloadContext context) {

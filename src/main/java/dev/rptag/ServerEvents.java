@@ -56,17 +56,6 @@ public final class ServerEvents {
                 RPTagMod.LOGGER.warn("RP Tag: tick das casas falhou", t);
             }
         }
-        // (5.17.0) NÚCLEO VIAL: o desgaste é por DIA do jogo, então checar a cada 2 s é de sobra
-        // (o dia só vira a cada 20 minutos). Barato: sai na hora quando o dia não mudou.
-        if (event.getServer().getTickCount() % 40 == 0) {
-            try {
-                for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) {
-                    NucleoVialItem.tickJogador(p);
-                }
-            } catch (Throwable t) {
-                RPTagMod.LOGGER.warn("RP Tag: tick do núcleo vial falhou", t);
-            }
-        }
         // (5.25.0) VAMPIRO: uma vez por segundo o sol decide se queima ou não.
         // Só faz trabalho pra quem é vampiro (quem não é sai na primeira linha).
         if (event.getServer().getTickCount() % 20 == 0) {
@@ -345,7 +334,6 @@ public final class ServerEvents {
         try {
             RPCommands.enviarBarra(joined, data);
             RPCommands.enviarAxion(joined, data);
-            NucleoVialItem.tickJogador(joined);     // acerta os dias que passaram com o jogador offline
         } catch (Throwable t) {
             RPTagMod.LOGGER.warn("RP Tag: barra/axion no login falhou", t);
         }

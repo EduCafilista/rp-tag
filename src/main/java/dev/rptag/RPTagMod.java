@@ -48,7 +48,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RPTagMod {
 
     public static final String MODID = "rptag";
-    public static final String VERSION = "5.78.40";
+    public static final String VERSION = "5.78.41";
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     /** (3.76.0) SONS proprios — o da vida perdida e o ogg da lore (catbox). */
@@ -172,52 +172,17 @@ public final class RPTagMod {
                             .stacksTo(1)
                             .rarity(net.minecraft.world.item.Rarity.EPIC)));
 
-    /** (4.9.3) MASCARA DE PEDRA (JoJo) — item de cabeca, para usar em lore. */
+    /** (5.78.41) o PERGAMINHO DO ALUNO (substituiu o tablet): história, skin e o Mural dos alunos. */
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.Item,
-            TabletItem> TABLET = ITEMS.register("tablet",
-                    () -> new TabletItem(new Item.Properties().stacksTo(1)));
-
-
-    // ================= (5.17.0) NÚCLEO VIAL, FITA CASSETE e os sons deles =================
-    /** (5.17.0) o "acordar" do núcleo vial (energia subindo + vidro). */
-
-    public static final Supplier<SoundEvent> SOM_VIAL = SOUNDS.register("vial_ativar",
-            () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(MODID, "vial_ativar")));
-    /** (5.17.0) o núcleo rachando quando a carga chega a 0. */
-    public static final Supplier<SoundEvent> SOM_VIAL_QUEBRAR = SOUNDS.register("vial_quebrar",
-            () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(MODID, "vial_quebrar")));
-    /** (5.17.0) o chiado da fita cassete ao apertar o play. */
-
-    /**
-     * (5.17.0) NÚCLEO DE ENERGIA VIAL — só lore, se gasta em dias do jogo
-     * (1% a cada 5 dias parado, 10% a cada 5 dias ativado) e, ao chegar a 0,
-     * vira a {@link #NUCLEO_VIAL_QUEBRADO} no MESMO slot (nunca some).
-     */
-    public static final Supplier<NucleoVialItem> NUCLEO_VIAL = ITEMS.register("nucleo_vial",
-            () -> new NucleoVialItem(new Item.Properties().stacksTo(1)
-                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
-
-    /** (5.17.0) a versão QUEBRADA (carga 0) — mesma coisa, sem energia. */
-    public static final Supplier<NucleoVialItem> NUCLEO_VIAL_QUEBRADO = ITEMS.register("nucleo_vial_quebrado",
-            () -> new NucleoVialItem(new Item.Properties().stacksTo(1)
-                    .rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+            PergaminhoItem> PERGAMINHO = ITEMS.register("pergaminho",
+                    () -> new PergaminhoItem(new Item.Properties().stacksTo(1)
+                            .rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
 
     // ================= (5.28.0) O JULGAMENTO: a chave e o item do boss =================
     /** (5.28.0) a CHAVE que o ADM entrega depois da luta: abre o portal atrás do trono. */
 
 
-
-    /**
-     * (5.51.0) PORTE DE ARMA — o contrato. Pedido do dono: "faça um item chamado 'Porte de arma',
-     * apenas um contrato, qualquer coisa do tipo". É só o documento de RP (ver
-     * {@link PorteDeArmaItem}); não tem mecânica nenhuma.
-     */
-    public static final Supplier<PorteDeArmaItem> PORTE_DE_ARMA = ITEMS.register("porte_de_arma",
-            () -> new PorteDeArmaItem(new Item.Properties().stacksTo(1)
-                    .rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
     // (5.51.0) O UMBRELLA FOI REMOVIDO DO MOD.
     // O dono: "já que você não consegue arrumar a porra da umbrella, tira a umbrella, remove,
@@ -235,9 +200,6 @@ public final class RPTagMod {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BE_TYPES.register(modEventBus);
-        // (5.51.0) FLUXO — a ametista vermelha (bloco, em formação, 3 brotos, cacho e fragmento)
-        dev.rptag.FluxoAmetista.BLOCKS.register(modEventBus);
-        dev.rptag.FluxoAmetista.ITEMS.register(modEventBus);
         // (4.5.1) BUG QUE DERRUBA JOGADOR NO LOGIN: argumento de comando custom
         // PRECISA estar no registry COMMAND_ARGUMENT_TYPE. Sem isso o servidor
         // nao consegue serializar a arvore de comandos e o cliente cai com

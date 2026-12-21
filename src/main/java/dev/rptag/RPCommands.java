@@ -818,7 +818,8 @@ public final class RPCommands {
                 + "/pensar <msg> \u00a77\u2014 pensamento (balao italico com parenteses)\u00a7e\n"
                 + "/me <acao> \u00a77\u2014 acao em 3a pessoa (sem balao)\u00a7e\n"
                 + "/roll [NdN][+bonus] [motivo] \u00a77\u2014 dados pro evento (+3 = especialista)\u00a7e\n"
-                + "/tablet \u00a77\u2014 abre seu TABLET e a ficha do personagem\u00a7e\n"
+                + "/pergaminho \u00a77\u2014 abre o seu PERGAMINHO (a história do personagem)\u00a7e\n"
+                + "/mural \u00a77\u2014 o Mural dos alunos\u00a7e\n"
                 + "/persona criar <nome> \u00a77\u2014 cria sua persona\u00a7e\n"
                 + "/persona desc|idade|off|ver \u00a77\u2014 edita/ve a persona\u00a7e\n"
                 + "/balao \u00a77\u2014 TELA de personalizacao do balao\u00a7e\n"
@@ -1263,37 +1264,6 @@ public final class RPCommands {
                                         }))))
                 // (5.17.1) o /rp admin saidafx SAIU: a animação de saída no corpo é
                 // padrão de todo jogador e roda sempre — não tem mais liga/desliga.
-                // ============ (5.17.0) NÚCLEO VIAL (só pra montar cena) ============
-                // /rp admin vial dar <jogadores> [carga]
-                // /rp admin vial carga <jogadores> <0..100> [ativo]
-                .then(Commands.literal("vial")
-                        .then(Commands.literal("dar")
-                                .then(Commands.argument("jogadores", EntityArgument.players())
-                                        .executes(ctx -> vialDar(ctx, EntityArgument.getPlayers(ctx, "jogadores"), 100, false))
-                                        .then(Commands.argument("carga",
-                                                        com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
-                                                .executes(ctx -> vialDar(ctx, EntityArgument.getPlayers(ctx, "jogadores"),
-                                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "carga"), false)))))
-                        .then(Commands.literal("carga")
-                                .then(Commands.argument("jogadores", EntityArgument.players())
-                                        .then(Commands.argument("valor",
-                                                        com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
-                                                .executes(ctx -> vialCarga(ctx,
-                                                        EntityArgument.getPlayers(ctx, "jogadores"),
-                                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "valor")))
-                                                .then(Commands.literal("ativo").executes(ctx -> vialCargaAtivo(ctx,
-                                                        EntityArgument.getPlayers(ctx, "jogadores"),
-                                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "valor"), true)))
-                                                .then(Commands.literal("parado").executes(ctx -> vialCargaAtivo(ctx,
-                                                        EntityArgument.getPlayers(ctx, "jogadores"),
-                                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "valor"), false))))))
-                        .executes(ctx -> {
-                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                    "\u00a7e/rp admin vial dar <jogadores> [carga]\u00a77 — entrega um núcleo\n"
-                                    + "\u00a7e/rp admin vial carga <jogadores> <0..100> [ativo|parado]\u00a77 — crava a carga")
-                                    .withStyle(ChatFormatting.YELLOW), false);
-                            return Command.SINGLE_SUCCESS;
-                        }))
                 // ============ (5.17.0) BARRA DE PROGRESSÃO DO HUD ============
                 // /rp admin barra <jogadores> <0..100> [rotulo]
                 // /rp admin barra cor [<parte>] [<cor>]  (5.24.2: paleta clicável + cor por nome)
@@ -1569,54 +1539,6 @@ public final class RPCommands {
     // (5.17.0) FITA / NÚCLEO VIAL / BARRA / AXION — os ajudantes dos comandos novos
     // ===================================================================================
 
-    private static int vialDar(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            java.util.Collection<ServerPlayer> alvos, int carga, boolean ativo) {
-        int n = 0;
-        long dia = ctx.getSource().getServer().overworld().getDayTime() / 24000L;
-        for (ServerPlayer alvo : alvos) {
-            var item = new net.minecraft.world.item.ItemStack(
-                    carga <= 0 ? RPTagMod.NUCLEO_VIAL_QUEBRADO.get() : RPTagMod.NUCLEO_VIAL.get());
-            NucleoVialItem.definirCarga(item, Math.max(0, Math.min(100, carga)), ativo, dia);
-            if (!alvo.getInventory().add(item)) {
-                alvo.drop(item, false);
-            }
-            n++;
-        }
-        final int quantos = n;
-        ctx.getSource().sendSuccess(() -> Component.literal("\u00a7aNúcleo vial (carga " + carga + "%) "
-                + (ativo ? "\u00a7cATIVO" : "\u00a77adormecido") + "\u00a7a entregue para " + quantos
-                + " jogador(es).").withStyle(ChatFormatting.GREEN), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int vialCarga(
-            com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            java.util.Collection<ServerPlayer> alvos, int valor) {
-        return vialCargaAtivo(ctx, alvos, valor, false);
-    }
-
-    private static int vialCargaAtivo(
-            com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            java.util.Collection<ServerPlayer> alvos, int valor, boolean ativo) {
-        long dia = ctx.getSource().getServer().overworld().getDayTime() / 24000L;
-        int mudados = 0;
-        for (ServerPlayer alvo : alvos) {
-            var inv = alvo.getInventory();
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                var st = inv.getItem(i);
-                if (!st.isEmpty() && st.getItem() instanceof NucleoVialItem) {
-                    NucleoVialItem.definirCarga(st, Math.max(0, Math.min(100, valor)), ativo, dia);
-                    mudados++;
-                }
-            }
-            inv.setChanged();
-        }
-        final int m = mudados;
-        ctx.getSource().sendSuccess(() -> Component.literal("\u00a7aCarga cravada em " + valor + "%"
-                + (ativo ? " \u00a7c(ATIVO)" : "") + "\u00a7a — " + m + " núcleo(s) atualizado(s).")
-                .withStyle(ChatFormatting.GREEN), false);
-        return Command.SINGLE_SUCCESS;
-    }
 
     private static int barraValor(
             com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,

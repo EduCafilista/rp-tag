@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.78.41
+- O TABLET virou o PERGAMINHO DO ALUNO (`rptag:pergaminho`). Abre com clique direito; clicando em outro jogador lê o pergaminho dele.
+- Campos novos: nome, idade, ano da escola, origem e família, varinha (madeira, núcleo, tamanho, flexibilidade), talentos e matérias, história. A casa vem do Chapéu Seletor e não se edita.
+- Escrever em 7 passos e selar. Ler: boneco 3D (com o modelo do CPM) quando a pessoa está perto, ou a skin guardada quando está longe.
+- MURAL DOS ALUNOS (`/mural` ou botão no pergaminho): cartões de todos os pergaminhos selados, com busca e filtro por casa.
+- Fontes de livro antigo (Cinzel e EB Garamond, licença OFL).
+- Comandos: `/pergaminho`, `/pergaminho dar|ver|liberar`, `/mural`. Quem tinha o tablet recebe o pergaminho uma vez; fichas antigas continuam valendo.
+- Saíram: Bloco de Fluxo, Fragmento de Fluxo, Núcleo de Energia Vial (e `/rp admin vial`), Porte de Arma, o vídeo de fundo do tablet.
+
+
 ## 5.78.40 — Saem as dimensões e o Juízo; tradução limpa — 2026-12-21
 
 - **Dimensões removidas** (o servidor novo não usa): `rptag:exilio`, `rptag:juizo`, `rptag:juizo_reino`,
