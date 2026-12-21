@@ -91,16 +91,6 @@ public final class NeptuneCommands {
         // essas pessoas desaparecendo? com efeito e tudo mais?" — agora tem:
         // a fenda abre, a escuridão sobe e engole, os outros VEEM (é partícula
         // no mundo, não tela) e no fim a pessoa vai pro exílio.
-        terremoto.then(Commands.literal("engolir")
-                .then(Commands.argument("jogador", EntityArgument.player()).executes(ctx -> {
-                    ServerPlayer alvo = EntityArgument.getPlayer(ctx, "jogador");
-                    ServerPlayer quem = ctx.getSource().getPlayer();
-                    NeptuneEventos.engolirNoTerremoto(alvo, quem);
-                    ctx.getSource().sendSuccess(() -> Component.literal(
-                            "\u00a78O ch\u00e3o engoliu \u00a75" + alvo.getName().getString()
-                                    + "\u00a78 (todo mundo viu)."), true);
-                    return Command.SINGLE_SUCCESS;
-                })));
 
         // (5.6.0) testar/forçar a fenda num jogador (o chão abre, ele cai)
         terremoto.then(Commands.literal("fenda")

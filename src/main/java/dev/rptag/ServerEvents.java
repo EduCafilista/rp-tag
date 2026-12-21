@@ -46,22 +46,6 @@ public final class ServerEvents {
         NeptuneEventos.restaurarDeuses(event.getServer());
     }
 
-    // ---- (5.4.0) tick do evento NEPTUNE (terremoto, deus, bicho, saidas) ----
-    /**
-     * (5.28.0) MORRER NO JULGAMENTO NÃO É FUGA: quem respawna com o julgamento em andamento volta
-     * pro labirinto (ou pra sala), nunca pro mundo normal.
-     */
-    @SubscribeEvent
-    public static void aoRenascerNoJuizo(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) {
-            try {
-                JuizoFinal.aoRenascer(p);
-            } catch (Throwable t) {
-                RPTagMod.LOGGER.warn("RP Tag: respawn no julgamento falhou", t);
-            }
-        }
-    }
-
     @SubscribeEvent
     public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         NeptuneEventos.tick(event.getServer());
@@ -70,15 +54,6 @@ public final class ServerEvents {
                 Casas.tick(event.getServer()); // (5.78.37) cor da casa no nome
             } catch (Throwable t) {
                 RPTagMod.LOGGER.warn("RP Tag: tick das casas falhou", t);
-            }
-        }
-        // (5.28.0) O JULGAMENTO: labirinto (chunks, bichos, saída) e a sala do boss.
-        // De 4 em 4 ticks é de sobra — o trabalho pesado é por chunk, não por tick.
-        if (event.getServer().getTickCount() % 4 == 0) {
-            try {
-                JuizoFinal.tick(event.getServer());
-            } catch (Throwable t) {
-                RPTagMod.LOGGER.warn("RP Tag: tick do julgamento falhou (o jogo segue)", t);
             }
         }
         // (5.17.0) NÚCLEO VIAL: o desgaste é por DIA do jogo, então checar a cada 2 s é de sobra
@@ -130,14 +105,6 @@ public final class ServerEvents {
                 event.setUseItem(net.neoforged.neoforge.common.util.TriState.FALSE);
                 event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
                 return;
-            }
-            // (5.33.0) A PEDRA DO RETORNO — o portal da sala do Julgamento só nasce do clique
-            // nela (pedido 90). O clique é consumido para o bloco não fazer mais nada.
-            if (JuizoFinal.usarGerador(p, event.getPos())) {
-                event.setCanceled(true);
-                event.setUseBlock(net.neoforged.neoforge.common.util.TriState.FALSE);
-                event.setUseItem(net.neoforged.neoforge.common.util.TriState.FALSE);
-                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             }
         } catch (Throwable t) {
             RPTagMod.LOGGER.warn("RP Tag: clique no pedestal falhou (o jogo segue)", t);
@@ -259,21 +226,6 @@ public final class ServerEvents {
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             NeptuneEventos.avisarRespawn(p.getUUID());
-        }
-    }
-
-    /** (5.20.0) anota a morte para saber, no respawn, que ela foi DENTRO do vazio. */
-    @SubscribeEvent
-    public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-        // (5.36.0) TODA morte de jogador grava a dimensão: é isso que faz o respawn devolver a
-        // pessoa para o lugar certo (morrer no Juízo = continuar no Juízo; morrer no vazio =
-        // continuar no vazio; morrer no mundo = mundo).
-        try {
-            if (event.getEntity() instanceof ServerPlayer p) {
-                JuizoFinal.marcarMorte(p);
-            }
-        } catch (Throwable t) {
-            RPTagMod.LOGGER.warn("RP Tag: anotar a dimensao da morte falhou", t);
         }
     }
 
@@ -488,25 +440,7 @@ public final class ServerEvents {
     //  (5.41.0) A POWER WHEEL SÓ EXISTE PRA QUEM TEM O DOM
     // ================================================================
 
-    /** quando foi a última vez que mandamos o estado de acesso (por jogador). */
-    private static final java.util.Map<java.util.UUID, Boolean> ACESSO_ENVIADO =
-            new java.util.concurrent.ConcurrentHashMap<>();
-    /** marcador do último tique em que conferimos a lista inteira. */
-    private static long proximaConferencia;
 
-
-    @SubscribeEvent
-    public static void limparEstadoDoJuizo(PlayerEvent.PlayerLoggedOutEvent event) {
-        // (5.36.0) quem sai do servidor não pode deixar marca de Juízo pro próximo login.
-        try {
-            if (event.getEntity() instanceof ServerPlayer p) {
-                ACESSO_ENVIADO.remove(p.getUUID());
-                JuizoFinal.esquecer(p);
-            }
-        } catch (Throwable t) {
-            RPTagMod.LOGGER.warn("RP Tag: limpeza do juizo no logout falhou (o jogo segue)", t);
-        }
-    }
 
     @SubscribeEvent
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {

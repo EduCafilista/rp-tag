@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.78.40 — Saem as dimensões e o Juízo; tradução limpa — 2026-12-21
+
+- **Dimensões removidas** (o servidor novo não usa): `rptag:exilio`, `rptag:juizo`, `rptag:juizo_reino`,
+  `rptag:sala_julgamento` (e o bioma `rptag:vazio`). Junto saiu o **Juízo** inteiro (labirinto, sala do boss,
+  portal, rastro, regras, `/juizo`), a **Chave do Julgamento** e o bloco **Escuridão**.
+- Vidas canônicas: zerar as vidas não manda mais para o Julgamento; aparece "SUAS VIDAS ACABARAM".
+- `/terremoto engolir` saiu (mandava para o exílio). O resto do terremoto continua.
+- Traduções: saíram os nomes de tudo que foi removido (itens do vampiro, Amuleto do Eclipse, Bastão, Escudo,
+  runas, Selo, Fita, teclas de poderes).
+
 ## 5.78.39 — Limpeza para o SMP novo: saem os poderes, o vampiro, as relíquias e o avisar2 — 2026-12-21
 
 Pedido do dono: tirar Yu-Maho, Macaco, Vazio, Arco-íris, Gravidade, Radiação e todos os poderes; o vampiro e

@@ -48,7 +48,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RPTagMod {
 
     public static final String MODID = "rptag";
-    public static final String VERSION = "5.78.39";
+    public static final String VERSION = "5.78.40";
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     /** (3.76.0) SONS proprios — o da vida perdida e o ogg da lore (catbox). */
@@ -180,24 +180,6 @@ public final class RPTagMod {
 
     // ================= (5.17.0) NÚCLEO VIAL, FITA CASSETE e os sons deles =================
     /** (5.17.0) o "acordar" do núcleo vial (energia subindo + vidro). */
-    // (5.78.37) a ESCURIDÃO ficou: é o portal da sala do Julgamento (Juízo)
-    /**
-     * (5.13.2) ESCURIDÃO — o bloco NEGRO do portal (pedido do dono: "não quero que
-     * seja black concrete, crie um bloco preto... um bloco negro chamado escuridão").
-     *
-     * <p>(5.13.5) <b>SEM COLISÃO</b> — pedido 55: <i>"não quero que o portal seja bloco
-     * físico, quero que o player possa passar, atravessar ele mesmo, como um portal"</i>.
-     * O bloco continua preto, indestrutível, com a animação e com o clique, mas o
-     * jogador ATRAVESSA andando (e é aí que ele teleporta).
-     */
-    public static final Supplier<EscuridaoBlock> ESCURIDAO = BLOCKS.register("escuridao",
-            () -> new EscuridaoBlock(BlockBehaviour.Properties.of()
-                    .strength(-1.0F, 3600000.0F)
-                    .sound(SoundType.SCULK)
-                    .noCollission()
-                    .lightLevel(st -> 1)));
-    public static final Supplier<Item> ESCURIDAO_ITEM = ITEMS.register("escuridao",
-            () -> new BlockItem(ESCURIDAO.get(), new Item.Properties()));
 
     public static final Supplier<SoundEvent> SOM_VIAL = SOUNDS.register("vial_ativar",
             () -> SoundEvent.createVariableRangeEvent(
@@ -225,9 +207,6 @@ public final class RPTagMod {
 
     // ================= (5.28.0) O JULGAMENTO: a chave e o item do boss =================
     /** (5.28.0) a CHAVE que o ADM entrega depois da luta: abre o portal atrás do trono. */
-    public static final Supplier<ChaveJulgamentoItem> CHAVE_JULGAMENTO = ITEMS.register("chave_julgamento",
-            () -> new ChaveJulgamentoItem(new Item.Properties().stacksTo(1)
-                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
 
 
 
