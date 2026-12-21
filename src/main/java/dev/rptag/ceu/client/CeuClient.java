@@ -755,6 +755,7 @@ public final class CeuClient {
             int W = g.guiWidth();
             float aparece = env(p, 0.08F, 0.95F);
             if (aparece < 0.02F) return;
+            float t = (System.currentTimeMillis() % 3_600_000L) * 0.001F;
             int[] pts = CANAL[0].pontos();
             int max = 1;
             for (int v : pts) max = Math.max(max, v);
