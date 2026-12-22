@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.78.46
+- Céu dos eventos e eclipse: agora usam exatamente a matriz de câmera e a projeção que o NeoForge entrega no evento AFTER_SKY (as mesmas do sol do vanilla), sem depender das matrizes globais que Iris/Sodium podem mexer. Objetivo: nada no céu acompanhar a câmera.
+- Aurora mais contínua (antes aparecia em "pedaços").
+
 ## 5.78.45
 - Começo do eclipse: o brilho em volta do sol estava enorme e com degraus na borda. Agora é menor, mais fraco e a textura do brilho é maior e suave (512 px, sem borda), o que também melhora os brilhos dos eventos.
 

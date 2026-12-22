@@ -238,7 +238,7 @@ public final class EclipseClient {
             RenderType cor = RenderType.debugQuads();
             RenderSystem.disableDepthTest();
             mexiNoDepth = true;
-            PoseStack pose = dev.rptag.ceu.client.CeuDesenho.comecarCeu(ev.getCamera());
+            PoseStack pose = dev.rptag.ceu.client.CeuDesenho.comecarCeu(ev);
             matriz = true;
 
             pose.pushPose();

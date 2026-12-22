@@ -455,7 +455,7 @@ public final class CeuClient {
             MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
             RenderSystem.disableDepthTest();
             mexi = true;
-            PoseStack pose = CeuDesenho.comecarCeu(ev.getCamera());
+            PoseStack pose = CeuDesenho.comecarCeu(ev);
             matriz = true;
             pose.pushPose();
             if (p0 >= 0) {
@@ -873,7 +873,8 @@ public final class CeuClient {
     }
 
     private static int[] corAurora(float a, float t, float au, int c, float vence) {
-        float i = au * (0.55F + 0.45F * Mth.sin(a * 22 + t * 0.6F + 2.0F * Mth.sin(a * 9 - t * 0.4F)));
+        // (5.78.46) variação mais suave: antes vinha em "pedaços" separados
+        float i = au * (0.72F + 0.28F * Mth.sin(a * 7 + t * 0.5F + 1.5F * Mth.sin(a * 3 - t * 0.3F)));
         // todas as casas: as 4 cores em volta do céu, girando devagar
         float giro = (a / Mth.TWO_PI * 4.0F + t * 0.02F) % 4.0F;
         int k0 = (int) giro, k1 = (k0 + 1) % 4;

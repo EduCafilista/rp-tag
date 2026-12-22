@@ -34,19 +34,26 @@ public final class CeuDesenho {
      * quando o jogador virava (foto do dono). Aqui a matriz global vira identidade e a rotação
      * da câmera entra só na PoseStack nova. Chame {@link #terminarCeu()} no finally.
      */
-    public static PoseStack comecarCeu(net.minecraft.client.Camera camera) {
+    public static PoseStack comecarCeu(net.neoforged.neoforge.client.event.RenderLevelStageEvent ev) {
+        // (5.78.46) a MESMA matriz de câmera que o vanilla usa para desenhar o sol (o NeoForge
+        // entrega no evento), e as matrizes globais definidas aqui — não dependemos do que
+        // Iris/Sodium/vanilla deixaram nelas.
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(new org.joml.Matrix4f(ev.getProjectionMatrix()),
+                com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
         org.joml.Matrix4fStack mv = RenderSystem.getModelViewStack();
         mv.pushMatrix();
         mv.identity();
         RenderSystem.applyModelViewMatrix();
         PoseStack pose = new PoseStack();
-        pose.mulPose(camera.rotation().conjugate(new org.joml.Quaternionf()));
+        pose.mulPose(new org.joml.Matrix4f(ev.getModelViewMatrix()));
         return pose;
     }
 
     public static void terminarCeu() {
         RenderSystem.getModelViewStack().popMatrix();
         RenderSystem.applyModelViewMatrix();
+        RenderSystem.restoreProjectionMatrix();
     }
 
     /**
