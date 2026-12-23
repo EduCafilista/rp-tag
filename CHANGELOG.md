@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.78.47
+- Céu do Chapéu Seletor: agora dispara na hora em que o Chapéu do NepMagic grita a casa (escuta `Casas.revelar`, só lendo; sem o NepMagic não faz nada). Antes só funcionava quando o jogador ainda não tinha casa: quem já tinha (ou era escolhido de novo para a mesma) não via o céu.
+- Reserva: troca de casa (de uma para outra) também dispara; o mesmo momento nunca dispara duas vezes.
+
 ## 5.78.46
 - Céu dos eventos e eclipse: agora usam exatamente a matriz de câmera e a projeção que o NeoForge entrega no evento AFTER_SKY (as mesmas do sol do vanilla), sem depender das matrizes globais que Iris/Sodium podem mexer. Objetivo: nada no céu acompanhar a câmera.
 - Aurora mais contínua (antes aparecia em "pedaços").

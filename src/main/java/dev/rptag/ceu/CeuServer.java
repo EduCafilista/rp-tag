@@ -232,8 +232,16 @@ public final class CeuServer {
     /** chamado por {@code Casas} quando alguém ganha uma casa (o chapéu gritou). */
     public static void escolhido(ServerPlayer p, String casa) {
         if (!chapeuLigado) return;
+        // (5.78.47) o mixin do Chapéu e a troca de tag podem avisar o mesmo momento: 1 vez só
+        long agora = p.serverLevel().getGameTime();
+        String chave = p.getUUID() + ":" + casa;
+        Long ultimo = ULTIMA_ESCOLHA.get(chave);
+        if (ultimo != null && agora - ultimo < 200) return;
+        ULTIMA_ESCOLHA.put(chave, agora);
         iniciarEscolha(p, casa);
     }
+
+    private static final java.util.Map<String, Long> ULTIMA_ESCOLHA = new java.util.HashMap<>();
 
     private static void iniciarEscolha(ServerPlayer p, String casa) {
         int idx = CeuPayload.indiceCasa(casa);

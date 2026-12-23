@@ -111,8 +111,9 @@ public final class Casas {
                 boolean primeiraVez = !ULTIMA.containsKey(id);
                 ULTIMA.put(id, casa);
                 PergaminhoService.lembrarCasa(p);
-                // (5.78.41) foi ESCOLHIDO agora pelo Chapéu Seletor (não tinha casa e passou a ter)
-                if (!primeiraVez && antes == null && casa != null) {
+                // (5.78.47) reserva: a casa mudou (de nenhuma ou de outra). O caminho principal é o
+                // NepMagicChapeuMixin (na hora que o Chapéu grita); o CeuServer ignora repetição.
+                if (!primeiraVez && casa != null) {
                     aoSerEscolhido(p, casa);
                 }
                 p.refreshDisplayName();
