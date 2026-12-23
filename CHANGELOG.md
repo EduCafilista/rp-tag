@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.78.48
+- O céu dos eventos e o eclipse agora são desenhados depois das partículas, como coisa do mundo (o mesmo caminho dos glifos, que ficam parados no mundo). No AFTER_SKY tudo girava junto com a câmera. Ficam longe, atrás de prédios e morros.
+- A AURORA agora é só o evento rápido do Chapéu Seletor (30 s, na cor da casa, com o brasão). Saiu o evento longo `/rp admin evento aurora`. Para testar: `/rp admin evento casa <jogador> <casa>`.
+- Aurora redesenhada: soma luz (brilha), contínua, borda de baixo acesa, raios verticais finos e uma segunda cortina mais alta na segunda cor da casa.
+
 ## 5.78.47
 - Céu do Chapéu Seletor: agora dispara na hora em que o Chapéu do NepMagic grita a casa (escuta `Casas.revelar`, só lendo; sem o NepMagic não faz nada). Antes só funcionava quando o jogador ainda não tinha casa: quem já tinha (ou era escolhido de novo para a mesma) não via o céu.
 - Reserva: troca de casa (de uma para outra) também dispara; o mesmo momento nunca dispara duas vezes.

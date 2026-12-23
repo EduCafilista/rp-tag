@@ -438,26 +438,27 @@ public final class CeuClient {
     @SubscribeEvent
     public static void desenhar(RenderLevelStageEvent ev) {
         if (desligado) return;
-        if (ev.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            lanternasNoMundo(ev);
-            return;
-        }
-        if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+        // (5.78.48) o céu dos eventos é desenhado DEPOIS DAS PARTÍCULAS, como coisa do mundo
+        // (o mesmo caminho dos glifos, que ficam parados no mundo): no AFTER_SKY ele girava
+        // junto com a câmera. Fica longe (perto do limite da distância de renderização) e atrás
+        // de prédios e morros, como o céu de verdade.
+        if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        lanternasNoMundo(ev);
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
         float p0 = prog(0, pt), p1 = prog(1, pt);
         if (p0 < 0 && p1 < 0) return;
-        boolean mexi = false, matriz = false;
+        boolean mexi = false;
         try {
             float t = (System.currentTimeMillis() % 3_600_000L) * 0.001F;
             float relogio = (mc.level.getGameTime() + pt) / 20.0F;
             MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
-            RenderSystem.disableDepthTest();
             mexi = true;
-            PoseStack pose = CeuDesenho.comecarCeu(ev);
-            matriz = true;
+            PoseStack pose = ev.getPoseStack();
             pose.pushPose();
+            float longe = Math.max(1.0F, Math.min(6.0F, mc.options.getEffectiveRenderDistance() * 16.0F * 0.85F / 110.0F));
+            pose.scale(longe, longe, longe);
             if (p0 >= 0) {
                 switch (tipo(0)) {
                     case CeuPayload.ESTRELAS -> estrelasCadentes(pose, buf, p0, relogio);
@@ -476,9 +477,6 @@ public final class CeuClient {
             desligado = true;
             RPTagMod.LOGGER.error("RP Tag: céu dos eventos desligado nesta sessão", erro);
         } finally {
-            if (matriz) {
-                try { CeuDesenho.terminarCeu(); } catch (Throwable ignorado) { }
-            }
             if (mexi) {
                 try { RenderSystem.enableDepthTest(); } catch (Throwable ignorado) { }
             }
@@ -490,8 +488,7 @@ public final class CeuClient {
     private static void estrelasCadentes(PoseStack pose, MultiBufferSource.BufferSource buf, float p, float relogio) {
         float e = env(p, 0.1F, 0.9F);
         Matrix4f m = pose.last().pose();
-        RenderType rt = RenderType.debugQuads();
-        VertexConsumer vc = buf.getBuffer(rt);
+        VertexConsumer vc = CeuDesenho.cores();
         // Via Láctea
         for (int i = 0; i < 120; i++) {
             float y0 = i * 3.0F, y1 = (i + 1) * 3.0F;
@@ -523,7 +520,7 @@ public final class CeuClient {
             fita(vc, m, cauda, cab, 0.0F, largura, argb(0, 180, 210, 255), argb((int) (240 * a), 235, 245, 255));
             if (grande && f > 0.8F) estouros.add(new float[]{yaw0 + dyaw * f, el0 + del * f, (f - 0.8F) / 0.2F});
         }
-        buf.endBatch(rt);
+        CeuDesenho.fimCores(vc, true);
         for (float[] s : estouros) {
             ceuQuad(buf, TEX_BRILHO, pose, s[0], s[1], 4 + 8 * s[2], 4 + 8 * s[2], 0, (int) (255 * (1 - s[2])), 255, 240, 200);
         }
@@ -534,10 +531,9 @@ public final class CeuClient {
         float on = ss(0.1F, 0.3F, p) * (1.0F - ss(0.85F, 0.98F, p)), vence = ss(0.35F, 0.55F, p);
         float brasao = ss(0.55F, 0.65F, p) * (1.0F - ss(0.82F, 0.92F, p));
         Matrix4f m = pose.last().pose();
-        RenderType rt = RenderType.debugQuads();
-        VertexConsumer vc = buf.getBuffer(rt);
+        VertexConsumer vc = CeuDesenho.cores();
         if (on > 0.01F) auroras(vc, m, on, t, c, vence);
-        buf.endBatch(rt);
+        CeuDesenho.fimCores(vc, true);
         if (brasao > 0.01F) brasaoNoCeu(buf, pose, c, 0.0F, 50.0F, 44.0F, brasao, t);
     }
 
@@ -545,10 +541,9 @@ public final class CeuClient {
         int c = casa(1);
         float on = env(q, 0.12F, 0.8F), b = ss(0.08F, 0.22F, q) * (1.0F - ss(0.72F, 0.9F, q));
         Matrix4f m = pose.last().pose();
-        RenderType rt = RenderType.debugQuads();
-        VertexConsumer vc = buf.getBuffer(rt);
+        VertexConsumer vc = CeuDesenho.cores();
         if (on > 0.01F) auroras(vc, m, on, t, c, 1.0F);
-        buf.endBatch(rt);
+        CeuDesenho.fimCores(vc, true);
         if (b > 0.01F) brasaoNoCeu(buf, pose, c, yawEscolha + 180.0F, 42.0F, 38.0F, b, t);
     }
 
@@ -586,8 +581,7 @@ public final class CeuClient {
         float s = 1.4F + 3.6F * ss(0.18F, 0.45F, p) * (1.0F - ss(0.62F, 0.9F, p));
         float yaw = 105.0F + 150.0F * p, el = 6.0F + 64.0F * Mth.sin(Mth.PI * p);
         Matrix4f m = pose.last().pose();
-        RenderType rt = RenderType.debugQuads();
-        VertexConsumer vc = buf.getBuffer(rt);
+        VertexConsumer vc = CeuDesenho.cores();
         int seg = 26;
         float comp = 0.35F + 0.65F * (s - 1.4F) / 3.6F;
         for (int k = 0; k < 2; k++) {
@@ -603,7 +597,7 @@ public final class CeuClient {
                 fita(vc, m, dir(y0, e0, 100), dir(y1, e1, 100), w0, w1, c0, c1);
             }
         }
-        buf.endBatch(rt);
+        CeuDesenho.fimCores(vc, true);
         ceuQuad(buf, TEX_BRILHO, pose, yaw, el, 7 * s, 7 * s, 0, (int) (230 * vis), 200, 238, 255);
         ceuQuad(buf, TEX_BRILHO, pose, yaw, el, 2.2F * s, 2.2F * s, 0, (int) (255 * vis), 255, 255, 255);
     }
@@ -622,8 +616,7 @@ public final class CeuClient {
         }
         if (abre > 0.01F) ceuQuad(buf, TEX_RAIOS, pose, 0, 50, 110, 60, t * 0.02F, (int) (90 * abre), 200, 150, 255);
         Matrix4f m = pose.last().pose();
-        RenderType rt = RenderType.debugQuads();
-        VertexConsumer vc = buf.getBuffer(rt);
+        VertexConsumer vc = CeuDesenho.cores();
         // o outro céu, lá dentro
         for (int i = 0; i < n - 1; i++) {
             int c0 = nebula(i, t, abre), c1 = nebula(i + 1, t, abre);
@@ -666,7 +659,7 @@ public final class CeuClient {
                 }
             }
         }
-        buf.endBatch(rt);
+        CeuDesenho.fimCores(vc, false);
     }
 
     private static int nebula(int i, float t, float abre) {
@@ -680,8 +673,7 @@ public final class CeuClient {
         float k = ss(0.3F, 0.5F, p) * (1.0F - ss(0.9F, 1.0F, p));
         if (k < 0.01F) return;
         Matrix4f m = pose.last().pose();
-        RenderType rt = RenderType.debugQuads();
-        VertexConsumer vc = buf.getBuffer(rt);
+        VertexConsumer vc = CeuDesenho.cores();
         for (int i = 0; i < 140; i++) {
             float yaw = rnd(i * 3 + 1) * 360 + relogio * 0.3F;
             float sobe = (relogio * (0.15F + rnd(i * 5 + 2) * 0.2F) + rnd(i * 7 + 3) * 50) % 50;
@@ -691,7 +683,7 @@ public final class CeuClient {
             Vector3f d = dir(yaw + 0.3F, el, 99);
             fita(vc, m, c, d, 0.25F, 0.25F, argb((int) (230 * a), 255, 190, 90), argb((int) (230 * a), 255, 210, 120));
         }
-        buf.endBatch(rt);
+        CeuDesenho.fimCores(vc, true);
     }
 
     private static void lanternasNoMundo(RenderLevelStageEvent ev) {
@@ -738,10 +730,9 @@ public final class CeuClient {
         if (vence < 0.01F) return;
         int c = casa(0);
         Matrix4f m = pose.last().pose();
-        RenderType rt = RenderType.debugQuads();
-        VertexConsumer vc = buf.getBuffer(rt);
+        VertexConsumer vc = CeuDesenho.cores();
         auroras(vc, m, vence, t, c, 1.0F);
-        buf.endBatch(rt);
+        CeuDesenho.fimCores(vc, true);
     }
 
     // ------------------------------------------------------------------ Taça: o placar na tela
@@ -849,42 +840,55 @@ public final class CeuClient {
         vc.addVertex(m, a.x, a.y, a.z).setColor(ca);
     }
 
-    /** cortinas de aurora em volta do céu. {@code vence} 0 = todas as casas, 1 = só a casa {@code c}. */
+    /**
+     * (5.78.48) CORTINAS DE AURORA em volta do céu, somando luz (brilham como aurora de verdade).
+     * Borda de baixo forte, sobe desbotando; raios verticais finos que andam devagar; uma segunda
+     * cortina mais alta e fraca na segunda cor. {@code vence} 0 = cores de todas as casas,
+     * 1 = só as duas cores da casa {@code c}.
+     */
     private static void auroras(VertexConsumer vc, Matrix4f m, float au, float t, int c, float vence) {
-        int seg = 160;
-        float r = 110.0F;
-        for (int i = 0; i < seg; i++) {
-            float a0 = Mth.TWO_PI * i / seg, a1 = Mth.TWO_PI * (i + 1) / seg;
-            float h0 = 50.0F + 9.0F * Mth.sin(a0 * 3 + t * 0.15F) + 4.0F * Mth.sin(a0 * 7 - t * 0.3F);
-            float h1 = 50.0F + 9.0F * Mth.sin(a1 * 3 + t * 0.15F) + 4.0F * Mth.sin(a1 * 7 - t * 0.3F);
-            int[] c0 = corAurora(a0, t, au, c, vence), c1 = corAurora(a1, t, au, c, vence);
-            float[] dh = {-6.0F, 0.0F, 10.0F, 30.0F};
-            for (int b = 0; b < 3; b++) {
-                vc.addVertex(m, Mth.cos(a0) * r, h0 + dh[b], Mth.sin(a0) * r).setColor(c0[b]);
-                vc.addVertex(m, Mth.cos(a1) * r, h1 + dh[b], Mth.sin(a1) * r).setColor(c1[b]);
-                vc.addVertex(m, Mth.cos(a1) * r, h1 + dh[b + 1], Mth.sin(a1) * r).setColor(c1[b + 1]);
-                vc.addVertex(m, Mth.cos(a0) * r, h0 + dh[b + 1], Mth.sin(a0) * r).setColor(c0[b + 1]);
-                vc.addVertex(m, Mth.cos(a0) * r, h0 + dh[b + 1], Mth.sin(a0) * r).setColor(c0[b + 1]);
-                vc.addVertex(m, Mth.cos(a1) * r, h1 + dh[b + 1], Mth.sin(a1) * r).setColor(c1[b + 1]);
-                vc.addVertex(m, Mth.cos(a1) * r, h1 + dh[b], Mth.sin(a1) * r).setColor(c1[b]);
-                vc.addVertex(m, Mth.cos(a0) * r, h0 + dh[b], Mth.sin(a0) * r).setColor(c0[b]);
+        int seg = 240;
+        for (int camada = 0; camada < 2; camada++) {
+            float r = camada == 0 ? 110.0F : 118.0F;
+            float forca = camada == 0 ? 1.0F : 0.5F;
+            for (int i = 0; i < seg; i++) {
+                float a0 = Mth.TWO_PI * i / seg, a1 = Mth.TWO_PI * (i + 1) / seg;
+                cortina(vc, m, a0, a1, r, au * forca, t, c, vence, camada);
             }
         }
     }
 
-    private static int[] corAurora(float a, float t, float au, int c, float vence) {
-        // (5.78.46) variação mais suave: antes vinha em "pedaços" separados
-        float i = au * (0.72F + 0.28F * Mth.sin(a * 7 + t * 0.5F + 1.5F * Mth.sin(a * 3 - t * 0.3F)));
-        // todas as casas: as 4 cores em volta do céu, girando devagar
+    private static void cortina(VertexConsumer vc, Matrix4f m, float a0, float a1, float r, float au, float t,
+                                int c, float vence, int camada) {
+        float[] y0 = alturas(a0, t, camada), y1 = alturas(a1, t, camada);
+        int[] k0 = corAurora(a0, t, au, c, vence, camada), k1 = corAurora(a1, t, au, c, vence, camada);
+        float x0 = Mth.cos(a0) * r, z0 = Mth.sin(a0) * r, x1 = Mth.cos(a1) * r, z1 = Mth.sin(a1) * r;
+        for (int b = 0; b < 3; b++) {
+            vc.addVertex(m, x0, y0[b], z0).setColor(k0[b]);
+            vc.addVertex(m, x1, y1[b], z1).setColor(k1[b]);
+            vc.addVertex(m, x1, y1[b + 1], z1).setColor(k1[b + 1]);
+            vc.addVertex(m, x0, y0[b + 1], z0).setColor(k0[b + 1]);
+        }
+    }
+
+    /** as 4 alturas da cortina naquele ângulo: base, borda acesa, meio, topo. */
+    private static float[] alturas(float a, float t, int camada) {
+        float base = 34.0F + 7.0F * Mth.sin(a * 2.0F + t * 0.08F) + 3.0F * Mth.sin(a * 5.0F - t * 0.15F) + camada * 9.0F;
+        float alto = 30.0F + 9.0F * Mth.sin(a * 3.0F + t * 0.12F + 1.0F);
+        return new float[]{base - 1.5F, base + 2.0F, base + alto * 0.4F, base + alto};
+    }
+
+    /** cor e brilho nas 4 alturas. */
+    private static int[] corAurora(float a, float t, float au, int c, float vence, int camada) {
+        // brilho: ondas largas + raios finos que andam devagar (nunca chega a zero)
+        float i = au * (0.62F + 0.22F * Mth.sin(a * 4.0F + t * 0.25F) + 0.16F * Mth.sin(a * 37.0F + t * 1.3F));
         float giro = (a / Mth.TWO_PI * 4.0F + t * 0.02F) % 4.0F;
-        int k0 = (int) giro, k1 = (k0 + 1) % 4;
-        float f = giro - k0;
-        int todas = mistura(COR_CASA[k0][0], COR_CASA[k1][0], f);
-        // a casa: as duas cores dela
-        int dela = mistura(COR_CASA[c][0], COR_CASA[c][1], 0.5F + 0.5F * Mth.sin(a * 2 + t * 0.1F));
-        int cor = mistura(todas, dela, vence);
-        int r = r(cor), g = g(cor), b = b(cor);
-        return new int[]{argb(0, r, g, b), argb((int) (190 * i), r, g, b), argb((int) (120 * i), r, g, b), argb(0, r, g, b)};
+        int q0 = (int) giro, q1 = (q0 + 1) % 4;
+        int todas = mistura(COR_CASA[q0][0], COR_CASA[q1][0], giro - q0);
+        int baixo = mistura(todas, COR_CASA[c][camada == 0 ? 0 : 1], vence);
+        int cima = mistura(todas, COR_CASA[c][1], vence);
+        return new int[]{argb(0, r(baixo), g(baixo), b(baixo)), argb((int) (235 * i), r(baixo), g(baixo), b(baixo)),
+                argb((int) (120 * i), r(cima), g(cima), b(cima)), argb(0, r(cima), g(cima), b(cima))};
     }
 
     private static int mistura(int a, int b, float k) {
@@ -909,7 +913,7 @@ public final class CeuClient {
         float[][] q = {{-hw, hh, 0, 0}, {hw, hh, 1, 0}, {hw, -hh, 1, 1}, {-hw, -hh, 0, 1}};
         float[][] v = new float[4][];
         for (int i = 0; i < 4; i++) v[i] = new float[]{q[i][0] * c - q[i][1] * s, 99.0F, q[i][0] * s + q[i][1] * c, q[i][2], q[i][3]};
-        CeuDesenho.quad(tex, pose.last().pose(), v, a, rr, gg, bb, aditiva(tex), false);
+        CeuDesenho.quad(tex, pose.last().pose(), v, a, rr, gg, bb, aditiva(tex), true);
         pose.popPose();
     }
 
@@ -921,7 +925,7 @@ public final class CeuClient {
         float[][] q = {{-hw, -hh, 0, 0}, {hw, -hh, 1, 0}, {hw, hh, 1, 1}, {-hw, hh, 0, 1}};
         float[][] v = new float[4][];
         for (int i = 0; i < 4; i++) v[i] = new float[]{q[i][0] * c - q[i][1] * s, y, q[i][0] * s + q[i][1] * c, q[i][2], q[i][3]};
-        CeuDesenho.quad(tex, pose.pose(), v, a, rr, gg, bb, aditiva(tex), false);
+        CeuDesenho.quad(tex, pose.pose(), v, a, rr, gg, bb, aditiva(tex), true);
     }
 
     /** quad virado para a câmera, no mundo (lanternas): respeita os blocos na frente. */

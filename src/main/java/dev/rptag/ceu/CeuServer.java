@@ -44,7 +44,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *
  * <pre>
  * /rp admin evento estrelas  [minutos] [raio]   Chuva de estrelas (caem Fragmentos de Estrela)
- * /rp admin evento aurora    &lt;casa&gt; [minutos] [raio]   Aurora das Casas, com o brasão no céu
  * /rp admin evento lua       [cor] [minutos] [raio]    Lua colorida (sangue, roxa, dourada... ou #rrggbb)
  * /rp admin evento cometa    [minutos] [raio]
  * /rp admin evento fenda     [minutos] [raio]
@@ -57,7 +56,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *
  * <p><b>Chapéu Seletor</b>: quando o NepMagic coloca a tag {@code casa_<id>} num jogador
  * (o momento em que o chapéu grita a casa), {@code Casas} chama {@link #escolhido}: quem está
- * até 96 blocos vê a aurora na cor da casa e o brasão no céu por 40 segundos.
+ * até 96 blocos vê a aurora na cor da casa e o brasão no céu por 30 segundos (a aurora
+ * só existe aqui: o evento longo "aurora" saiu na 5.78.48).
  */
 @EventBusSubscriber(modid = RPTagMod.MODID)
 public final class CeuServer {
@@ -78,7 +78,7 @@ public final class CeuServer {
     private static final Ativo[] CANAIS = {new Ativo(), new Ativo()};
     private static boolean chapeuLigado = true;
 
-    public static final int ESCOLHA_TICKS = 40 * 20;
+    public static final int ESCOLHA_TICKS = 30 * 20;   // (5.78.48) evento rápido
     public static final double ESCOLHA_RAIO = 96.0;
 
     public static boolean ativo() {
@@ -105,14 +105,6 @@ public final class CeuServer {
         evento.then(simples("cometa", CeuPayload.COMETA));
         evento.then(simples("fenda", CeuPayload.FENDA));
         evento.then(simples("lanternas", CeuPayload.LANTERNAS));
-        evento.then(Commands.literal("aurora")
-                .then(Commands.argument("casa", StringArgumentType.word()).suggests(SUG_CASAS)
-                        .executes(c -> aurora(c, MIN_PADRAO[1], 0))
-                        .then(Commands.argument("minutos", IntegerArgumentType.integer(1, 120))
-                                .executes(c -> aurora(c, IntegerArgumentType.getInteger(c, "minutos"), 0))
-                                .then(Commands.argument("raio", IntegerArgumentType.integer(16, 100000))
-                                        .executes(c -> aurora(c, IntegerArgumentType.getInteger(c, "minutos"),
-                                                IntegerArgumentType.getInteger(c, "raio")))))));
         evento.then(Commands.literal("lua")
                 .executes(c -> lua(c, "sangue", MIN_PADRAO[2], 0))
                 .then(Commands.argument("cor", StringArgumentType.word()).suggests(SUG_CORES)

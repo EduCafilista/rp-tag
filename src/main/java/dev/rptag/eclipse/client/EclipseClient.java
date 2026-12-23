@@ -222,31 +222,31 @@ public final class EclipseClient {
 
     @SubscribeEvent
     public static void desenhar(RenderLevelStageEvent ev) {
-        if (desligado || ev.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+        // (5.78.48) desenhado depois das partículas, como coisa do mundo (no AFTER_SKY girava com a câmera)
+        if (desligado || ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
         float p = progresso(pt);
         if (p < 0) return;
-        boolean mexiNoDepth = false, matriz = false;
+        boolean mexiNoDepth = false;
         try {
             float t = (System.currentTimeMillis() % 3_600_000L) * 0.001F;
             float off = lua(p), cov = cobertura(p), e = ss(0.55F, 1.0F, cov), o = pressagio(p), au = aurora(p);
             float k = ss(0.86F, 1.0F, cov);
 
             MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
-            RenderType cor = RenderType.debugQuads();
-            RenderSystem.disableDepthTest();
             mexiNoDepth = true;
-            PoseStack pose = dev.rptag.ceu.client.CeuDesenho.comecarCeu(ev);
-            matriz = true;
+            PoseStack pose = ev.getPoseStack();
 
             pose.pushPose();
+            float longe = Math.max(1.0F, Math.min(6.0F, mc.options.getEffectiveRenderDistance() * 16.0F * 0.85F / 110.0F));
+            pose.scale(longe, longe, longe);
             Matrix4f m = pose.last().pose();
-            VertexConsumer vc = buf.getBuffer(cor);
+            VertexConsumer vc = dev.rptag.ceu.client.CeuDesenho.cores();
             if (e > 0.01F) anelDoHorizonte(vc, m, e * 0.9F);
             if (au > 0.01F) auroras(vc, m, au, t);
-            buf.endBatch(cor);
+            dev.rptag.ceu.client.CeuDesenho.fimCores(vc, false);
 
             // ---- no plano do sol (igual ao vanilla: o ângulo já vem do anguloDoSol)
             pose.pushPose();
@@ -269,7 +269,7 @@ public final class EclipseClient {
             // a LUA: só o pedaço que fica por cima do sol (como num eclipse de verdade)
             float meia = SOL * 1.04F, dx = off * SOL * 2.08F;
             float x0 = Math.max(-SOL, dx - meia), x1 = Math.min(SOL, dx + meia);
-            vc = buf.getBuffer(cor);
+            vc = dev.rptag.ceu.client.CeuDesenho.cores();
             if (x1 > x0) retangulo(vc, mc4, x0, -SOL, x1, SOL, 99.0F, argb(255, 7, 4, 14));
             if (k > 0.01F) {   // aro violeta em volta da lua
                 int aro = argb((int) (115 * k), 176, 124, 255);
@@ -279,7 +279,7 @@ public final class EclipseClient {
                 retangulo(vc, mc4, dx - meia - g, -meia, dx - meia, meia, 98.5F, aro);
                 retangulo(vc, mc4, dx + meia, -meia, dx + meia + g, meia, 98.5F, aro);
             }
-            buf.endBatch(cor);
+            dev.rptag.ceu.client.CeuDesenho.fimCores(vc, false);
 
             // flash na borda ("anel de diamante") ao entrar e sair da totalidade
             if (cov > 0.88F && cov < 0.995F) {
@@ -293,9 +293,6 @@ public final class EclipseClient {
             desligado = true;
             RPTagMod.LOGGER.error("RP Tag: céu do eclipse desligado nesta sessão", erro);
         } finally {
-            if (matriz) {
-                try { dev.rptag.ceu.client.CeuDesenho.terminarCeu(); } catch (Throwable ignorado) { }
-            }
             if (mexiNoDepth) {
                 try { RenderSystem.enableDepthTest(); } catch (Throwable ignorado) { }
             }
@@ -372,7 +369,7 @@ public final class EclipseClient {
         float y = 99.5F;
         float[][] q = {{cx - c + s, y, cz - s - c, 0, 1}, {cx + c + s, y, cz + s - c, 1, 1},
                 {cx + c - s, y, cz + s + c, 1, 0}, {cx - c - s, y, cz - s + c, 0, 0}};
-        dev.rptag.ceu.client.CeuDesenho.quad(tex, pose.pose(), q, a, rr, gg, bb, true, false);
+        dev.rptag.ceu.client.CeuDesenho.quad(tex, pose.pose(), q, a, rr, gg, bb, true, true);
     }
 
     private static int argb(int a, int r, int g, int b) {

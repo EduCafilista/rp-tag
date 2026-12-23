@@ -56,6 +56,37 @@ public final class CeuDesenho {
         RenderSystem.restoreProjectionMatrix();
     }
 
+    /** (5.78.48) começa uma leva de geometria colorida (auroras, fitas, fenda). */
+    public static BufferBuilder cores() {
+        return Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+    }
+
+    /**
+     * Desenha a leva: {@code aditivo} soma luz (aurora, estrelas, cometa), senão mistura normal
+     * (o "outro céu" escuro dentro da fenda). Respeita blocos na frente, não grava profundidade.
+     */
+    public static void fimCores(com.mojang.blaze3d.vertex.VertexConsumer vc, boolean aditivo) {
+        if (!(vc instanceof BufferBuilder bb)) return;
+        com.mojang.blaze3d.vertex.MeshData mesh = bb.build();
+        if (mesh == null) return;
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
+        if (aditivo) {
+            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
+                    GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        } else {
+            RenderSystem.defaultBlendFunc();
+        }
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableDepthTest();
+        BufferUploader.drawWithShader(mesh);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+    }
+
     /**
      * Um quad com textura. {@code cantos} = 4 linhas {x, y, z, u, v} na ordem do contorno.
      * {@code aditivo}: soma luz (brilhos); senão mistura normal com alfa (brasão, lua, lanterna).
