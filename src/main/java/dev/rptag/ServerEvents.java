@@ -485,6 +485,7 @@ public final class ServerEvents {
     }
 
     private static MutableComponent baseNameSemCasa(ServerPlayer player, Persona persona) {
+        persona = NomesOcultos.visivel(player.getUUID(), persona);   // (5.78.49) hiddenname
         if (persona.isEmpty()) {
             Component hn = HiddenNamesCompat.nomeCustomizado(player.getUUID(), player.getName().getString());
             if (hn != null) {

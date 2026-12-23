@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.78.49
+- HIDDENNAME: `/hiddenname set <jogador> <nome>`, `/hiddenname limpar <jogador>`, `/hiddenname lista` (admin). O nome aparece no lugar do nick na cabeça, no TAB e no chat (ganha da /persona).
+- Comandos aceitam o hiddenname: `/tp`, `/tell`, `/msg`, `/give`... qualquer comando que pede jogador. Como o Minecraft só aceita até 16 letras sem espaço, vale o "apelido de comando" (o nome sem espaços, acentos e símbolos; ex.: "Lyra Vance" → `LyraVance`). O nick original continua funcionando.
+- O apelido aparece no TAB-complete dos comandos.
+
 ## 5.78.48
 - O céu dos eventos e o eclipse agora são desenhados depois das partículas, como coisa do mundo (o mesmo caminho dos glifos, que ficam parados no mundo). No AFTER_SKY tudo girava junto com a câmera. Ficam longe, atrás de prédios e morros.
 - A AURORA agora é só o evento rápido do Chapéu Seletor (30 s, na cor da casa, com o brasão). Saiu o evento longo `/rp admin evento aurora`. Para testar: `/rp admin evento casa <jogador> <casa>`.

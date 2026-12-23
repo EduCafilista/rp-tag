@@ -41,11 +41,17 @@ public final class ModNetworking {
         // (5.62.0) v21: ROAR (a tecla do rugido) e ROAR_FX (a onda sonora no cliente)
         // (5.78.0) v22: entraram os canais do YU-MAHO (yu_action / yu_fx)
         // (5.78.41) v24: o TABLET virou o PERGAMINHO (pergaminho_sync/update/pedido e o mural)
-        PayloadRegistrar registrar = event.registrar("25");   // (5.78.42) v25: canal "ceu"
+        PayloadRegistrar registrar = event.registrar("26");   // (5.78.49) v26: hiddenname
         registrar.playToClient(PergaminhoSyncPayload.TYPE, PergaminhoSyncPayload.STREAM_CODEC,
                 ClientPayloadHandler::handlePergaminho);
         registrar.playToClient(MuralPayload.TYPE, MuralPayload.STREAM_CODEC,
                 ClientPayloadHandler::handleMural);
+        // (5.78.49) hiddenname: apelido de comando para o TAB-complete
+        registrar.playToClient(HiddenNameSyncPayload.TYPE, HiddenNameSyncPayload.STREAM_CODEC, (p, ctx) ->
+                ctx.enqueueWork(() -> {
+                    if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT)
+                        dev.rptag.client.ClientHiddenNames.receber(p);
+                }));
         registrar.playToServer(PergaminhoPedidoPayload.TYPE, PergaminhoPedidoPayload.STREAM_CODEC,
                 PergaminhoService::handlePedido);
         // (5.61.0) a skin que o jogador esta usando (o cliente ve; o servidor guarda na ficha)

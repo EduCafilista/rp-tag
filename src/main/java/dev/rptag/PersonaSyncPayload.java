@@ -33,6 +33,8 @@ public record PersonaSyncPayload(UUID playerId, String name, int age, String des
                             ByteBufCodecs.STRING_UTF8.decode(buf)));
 
     public static PersonaSyncPayload of(UUID id, Persona persona) {
+        // (5.78.49) com hiddenname, os outros veem o hiddenname no lugar do nome
+        persona = NomesOcultos.visivel(id, persona);
         return new PersonaSyncPayload(id, persona.name(), persona.age(), persona.desc());
     }
 

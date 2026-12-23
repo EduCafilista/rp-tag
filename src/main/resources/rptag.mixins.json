@@ -5,12 +5,14 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "PlayerTabOverlayTituloMixin",
-    "ClientLevelEclipseMixin"
+    "ClientLevelEclipseMixin",
+    "ClientSuggestionsHiddenNameMixin"
   ],
   "injectors": {
     "defaultRequire": 0
   },
   "mixins": [
-    "NepMagicChapeuMixin"
+    "NepMagicChapeuMixin",
+    "PlayerListNomeOcultoMixin"
   ]
 }

@@ -32,7 +32,7 @@ public final class RPChat {
      */
     public static MutableComponent displayName(ServerPlayer player) {
         RPWorldData data = RPWorldData.get(player.server);
-        Persona persona = data.getPersona(player.getUUID());
+        Persona persona = NomesOcultos.visivel(player.getUUID(), data.getPersona(player.getUUID()));   // (5.78.49)
         boolean inRp = data.isInRp(player.getUUID());
 
         if (persona.isEmpty()) {
