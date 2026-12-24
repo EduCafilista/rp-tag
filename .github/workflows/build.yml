@@ -5,7 +5,11 @@ name: Compilar o mod
 
 on:
   push:
+    branches-ignore: [jar]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -30,3 +34,14 @@ jobs:
           path: build/libs/*.jar
           if-no-files-found: error
 
+
+      # copia o .jar para o ramo "jar" (para instalar sem baixar o artifact)
+      - name: Publicar o jar no ramo "jar"
+        run: |
+          mkdir -p /tmp/out && cp build/libs/*.jar /tmp/out/
+          cd /tmp/out
+          git init -q -b jar
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add -A && git commit -qm "Build ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" jar
