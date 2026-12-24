@@ -58,7 +58,7 @@ public final class PergaminhoUi {
 
     // ------------------------------------------------------------------ casas
 
-    /** cor do selo de cada casa (Velmore roxo, Phoenix laranja, Drakoria verde, Draven preto). */
+    /** cor do selo de cada casa (Velmore roxo, Auverion laranja, Drakoria verde, Draven preto). */
     public static int corCasa(String casa) {
         if (casa == null) return 0xff6b5a45;
         return switch (casa) {

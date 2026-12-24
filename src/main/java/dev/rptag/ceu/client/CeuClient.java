@@ -68,7 +68,7 @@ public final class CeuClient {
     private static final ResourceLocation[] TEX_BRASAO = {tex("brasao_velmore"), tex("brasao_phoenix"),
             tex("brasao_drakoria"), tex("brasao_draven")};
     private static final int[] BRASAO_W = {240, 239, 248, 245};
-    private static final String[] NOME_CASA = {"Velmore", "Phoenix", "Drakoria", "Draven"};
+    private static final String[] NOME_CASA = {"Velmore", "Auverion", "Drakoria", "Draven"};
     private static final String[] ANIMAL = {"o Corvo", "a Fênix", "o Dragão", "o Lobo"};
     /** cor principal e secundária de cada casa (RGB). */
     private static final int[][] COR_CASA = {
