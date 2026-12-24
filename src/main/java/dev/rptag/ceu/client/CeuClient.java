@@ -69,7 +69,7 @@ public final class CeuClient {
             tex("brasao_drakoria"), tex("brasao_draven")};
     private static final int[] BRASAO_W = {240, 239, 248, 245};
     private static final String[] NOME_CASA = {"Velmore", "Auverion", "Ragnar", "Draven"};
-    private static final String[] ANIMAL = {"o Corvo", "a Fênix", "o Dragão", "o Lobo"};
+    private static final String[] ANIMAL = {"a Mariposa", "a Fênix", "o Dragão", "o Lobo"};
     /** cor principal e secundária de cada casa (RGB). */
     private static final int[][] COR_CASA = {
             {0x8E44D6, 0xC9A2F2}, {0xF0631C, 0xF6C744}, {0x3DBE5C, 0x3F86E0}, {0xE0393B, 0xF1E9D8}};

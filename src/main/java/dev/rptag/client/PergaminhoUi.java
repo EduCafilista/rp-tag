@@ -90,7 +90,7 @@ public final class PergaminhoUi {
     public static String animalCasa(String casa) {
         if (casa == null) return "";
         return switch (casa) {
-            case "velmore" -> "Corvo";
+            case "velmore" -> "Mariposa";
             case "phoenix" -> "Fênix";
             case "drakoria" -> "Dragão";
             case "draven" -> "Lobo";
