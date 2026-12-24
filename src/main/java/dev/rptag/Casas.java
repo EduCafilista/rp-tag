@@ -33,7 +33,7 @@ public final class Casas {
     static {
         add(new Casa("velmore", "Velmore", new int[]{0x8E44D6, 0xC9A2F2}));            // roxo
         add(new Casa("phoenix", "Auverion", new int[]{0xF0631C, 0xF6C744}));            // laranja e dourado
-        add(new Casa("drakoria", "Drakoria", new int[]{0x3DBE5C, 0x3F86E0}));          // verde e azul
+        add(new Casa("drakoria", "Ragnar", new int[]{0x3DBE5C, 0x3F86E0}));          // verde e azul
         add(new Casa("draven", "Draven", new int[]{0xF1E9D8, 0xE0393B, 0x9C1F22}));    // off-white, vermelho e escuro
     }
 

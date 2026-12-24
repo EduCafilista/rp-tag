@@ -48,7 +48,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * /rp admin evento cometa    [minutos] [raio]
  * /rp admin evento fenda     [minutos] [raio]
  * /rp admin evento lanternas [minutos] [raio]
- * /rp admin evento taca      &lt;velmore&gt; &lt;auverion&gt; &lt;drakoria&gt; &lt;draven&gt; [raio]   Taça das Casas (3 min)
+ * /rp admin evento taca      &lt;velmore&gt; &lt;auverion&gt; &lt;ragnar&gt; &lt;draven&gt; [raio]   Taça das Casas (3 min)
  * /rp admin evento casa      &lt;jogador&gt; &lt;casa&gt;   testa o céu do Chapéu Seletor (não muda a casa)
  * /rp admin evento chapeu    on|off            liga/desliga o céu automático do Chapéu Seletor
  * /rp admin evento parar                       acaba qualquer evento (inclusive o eclipse)
@@ -119,7 +119,7 @@ public final class CeuServer {
         evento.then(Commands.literal("taca")
                 .then(Commands.argument("velmore", IntegerArgumentType.integer(0, 1_000_000))
                         .then(Commands.argument("auverion", IntegerArgumentType.integer(0, 1_000_000))
-                                .then(Commands.argument("drakoria", IntegerArgumentType.integer(0, 1_000_000))
+                                .then(Commands.argument("ragnar", IntegerArgumentType.integer(0, 1_000_000))
                                         .then(Commands.argument("draven", IntegerArgumentType.integer(0, 1_000_000))
                                                 .executes(c -> taca(c, 0))
                                                 .then(Commands.argument("raio", IntegerArgumentType.integer(16, 100000))
@@ -186,7 +186,7 @@ public final class CeuServer {
 
     private static int taca(CommandContext<CommandSourceStack> c, int raio) {
         int[] p = {IntegerArgumentType.getInteger(c, "velmore"), IntegerArgumentType.getInteger(c, "auverion"),
-                IntegerArgumentType.getInteger(c, "drakoria"), IntegerArgumentType.getInteger(c, "draven")};
+                IntegerArgumentType.getInteger(c, "ragnar"), IntegerArgumentType.getInteger(c, "draven")};
         int venc = 0;
         for (int i = 1; i < 4; i++) if (p[i] > p[venc]) venc = i;
         return iniciarCmd(c, CeuPayload.TACA, MIN_PADRAO[CeuPayload.TACA], raio, venc, 0, p);
