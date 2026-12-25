@@ -1,5 +1,8 @@
 # Changelog
 
+## 5.78.54
+- O Fragmento de Fluxo (`rptag:fluxo_shard`) voltou, com a receita (fragmento de ametista + corante vermelho). O bloco continua fora.
+
 ## 5.78.53
 - OTIMIZAÇÃO: o mod ficou bem menor.
 - Saíram os vídeos dos avisos (gelo, void, inferno, morte) e o motor de vídeo. O aviso de MORTE das vidas canônicas continua, desenhado.
