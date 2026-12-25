@@ -146,16 +146,6 @@ public final class ClientPayloadHandler {
         });
     }
 
-    /** (5.17.0) a Axion: dormindo, acordada ou escondida. */
-    public static void handleAxion(final dev.rptag.AxionPayload payload, final IPayloadContext context) {
-        context.enqueueWork(() -> {
-            try {
-                AxionHud.receber(payload);
-            } catch (Throwable erro) {
-                dev.rptag.RPTagMod.LOGGER.warn("RP Tag: Axion falhou", erro);
-            }
-        });
-    }
 
     /** (3.77.0) BANNER da vida canônica (LORE ON/OFF). */
     public static void handleCanonBanner(final dev.rptag.CanonBannerPayload payload,
@@ -258,9 +248,4 @@ public final class ClientPayloadHandler {
         });
     }
 
-    /** (5.20.0) o balão de fala da Axion (o desenho é no AxionHud). */
-    public static void handleAxionFala(final dev.rptag.AxionFalaPayload payload,
-            final net.neoforged.neoforge.network.handling.IPayloadContext context) {
-        context.enqueueWork(() -> AxionHud.receberFala(payload.texto(), payload.segundos()));
-    }
 }

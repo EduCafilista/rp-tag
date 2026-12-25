@@ -76,15 +76,9 @@ public final class ClientEvents {
         ClientBubbleCache.clear();
         ClientTitulos.limpar(); // (5.7.2) título do mundo anterior não vale aqui
         ClientCasas.limpar();   // (5.78.37)
-        VideoFx.fechar(); // (4.2.0) nada de video sobrando no proximo mundo
         // (4.5.0) e nenhum aviso em video "volta" se o jogador reentrar em menos de 6 s
         MorteAvisoFx.parar();
-        InfernoAvisoFx.parar();
-        GeloAvisoFx.parar();
-        VoidAvisoFx.parar();
         DivinoAvisoFx.parar();
         RealAvisoFx.parar();
-        ExpurgoAvisoFx.parar();
-        CiberpsicoseAvisoFx.parar();
     }
 }

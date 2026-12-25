@@ -41,7 +41,7 @@ public final class ModNetworking {
         // (5.62.0) v21: ROAR (a tecla do rugido) e ROAR_FX (a onda sonora no cliente)
         // (5.78.0) v22: entraram os canais do YU-MAHO (yu_action / yu_fx)
         // (5.78.41) v24: o TABLET virou o PERGAMINHO (pergaminho_sync/update/pedido e o mural)
-        PayloadRegistrar registrar = event.registrar("26");   // (5.78.49) v26: hiddenname
+        PayloadRegistrar registrar = event.registrar("27");   // (5.78.53) v27: Axion saiu
         registrar.playToClient(PergaminhoSyncPayload.TYPE, PergaminhoSyncPayload.STREAM_CODEC,
                 ClientPayloadHandler::handlePergaminho);
         registrar.playToClient(MuralPayload.TYPE, MuralPayload.STREAM_CODEC,
@@ -123,12 +123,6 @@ public final class ModNetworking {
         // (5.17.0) a BARRA de progressão que fica sempre na tela (o ADM manda o estado inteiro)
         registrar.playToClient(BarraPayload.TYPE, BarraPayload.STREAM_CODEC,
                 dev.rptag.client.ClientPayloadHandler::handleBarra);
-        // (5.17.0) a AXION no canto inferior direito (dormindo/acordada/escondida)
-        registrar.playToClient(AxionPayload.TYPE, AxionPayload.STREAM_CODEC,
-                dev.rptag.client.ClientPayloadHandler::handleAxion);
-        // (5.20.0) a AXION FALANDO: balão vermelho com letras pretas saindo dela
-        registrar.playToClient(AxionFalaPayload.TYPE, AxionFalaPayload.STREAM_CODEC,
-                dev.rptag.client.ClientPayloadHandler::handleAxionFala);
         // (5.25.1) MORTE FORA DE RP: escurece a tela e sobram so os botoes de respawn
         registrar.playToClient(MorteRpPayload.TYPE, MorteRpPayload.STREAM_CODEC,
                 dev.rptag.client.ClientPayloadHandler::handleMorte);

@@ -37,15 +37,11 @@ public final class ClientGuiLayers {
         // fissuras de lava, pentagrama, chifres, olho) — mensagem do comando
         seguro("demoniaco_aviso_fx", () -> DemoniacoAvisoFx.registrar(event));
         seguro("sangue_aviso_fx", () -> SangueAvisoFx.registrar(event));
-        seguro("void_aviso_fx", () -> VoidAvisoFx.registrar(event));
         seguro("pesadelo_aviso_fx", () -> PesadeloAvisoFx.registrar(event));
         // (3.97.0) FORNALHA (inferno), GEADA ETERNA (gelo), TRADUCAO ARCANA (runico)
-        seguro("inferno_aviso_fx", () -> InfernoAvisoFx.registrar(event));
-        seguro("gelo_aviso_fx", () -> GeloAvisoFx.registrar(event));
         seguro("runico_aviso_fx", () -> RunicoAvisoFx.registrar(event));
         // (3.98.0) estilo 11 = PESADELO2 "Sono Sem Descanso" (o modelo
         // antigo, do 3.96.4, mantido como opcao ao lado do "Seguido")
-        seguro("pesadelo_antigo_aviso_fx", () -> PesadeloAntigoAvisoFx.registrar(event));
         // (4.1.0) estilo 4 = MORTE "Linha Reta" (monitor cardiaco que vira
         // linha reta + cranio pixel art + cinzas) — vale pro aviso de morte
         // do /rp admin avisar e pro ritual da VIDA CANONICA
@@ -54,22 +50,17 @@ public final class ClientGuiLayers {
         seguro("real_aviso_fx", () -> RealAvisoFx.registrar(event));
         // (4.9.2) estilo 13 = EXPURGO "Hora do Expurgo" (TV de emergencia:
         // estatica, contagem 5-4-3-2-1, sirene, mascaras) — prototipo do dono
-        seguro("expurgo_aviso_fx", () -> ExpurgoAvisoFx.registrar(event));
         // (4.9.3) estilo 14 = CIBERPSICOSE "Alerta de Ciberpsicose" (glitch
         // cyberpunk: estatica, humanidade caindo, vidro estilhacando, ECG)
-        seguro("ciberpsicose_aviso_fx", () -> CiberpsicoseAvisoFx.registrar(event));
         // (5.14.0) os tres avisos do dono: Louco, Marinheiro (Enforcado) e Espectador (Justica)
         // (5.5.0) estilo 15 = ENERGIA "Anomalia de Entropia" (raios, plasma
         // roxo, glitch, medidor de entropia) — protótipo do dono
-        seguro("energia_aviso_fx", () -> EnergiaAvisoFx.registrar(event));
         // (5.7.0) estilo 16 = CONHECIMENTO "O Olho que Sabe" (anéis de runas,
         // olho dourado, olhinhos nas beiradas, sussurros) — protótipo do dono
-        seguro("conhecimento_aviso_fx", () -> ConhecimentoAvisoFx.registrar(event));
         // (5.7.9) os avisos dos protótipos do dono (o ONE FOR ALL saiu na 5.16.4):
         //   20 = MORTEOP    (espiral, relógio, crânio se desmanchando em cinzas)
         seguro("morte_op_aviso_fx", () -> MorteOpAvisoFx.registrar(event));
         // (5.8.1) 22 = MEDOOP (a membrana, a lanterna e a silhueta alta)
-        seguro("medo_op_aviso_fx", () -> MedoOpAvisoFx.registrar(event));
         // (5.7.0) ANIMAÇÃO DE SAÍDA do jogador (sprite dissolvendo em código)
         seguro("saida_player_fx", () -> SaidaPlayerFx.registrar(event));
         // (5.17.0) 37 = FITA CASSETE (o aviso que a fita toca)
@@ -77,11 +68,8 @@ public final class ClientGuiLayers {
         // (5.26.0) a visão de vampiro (clarão prateado no escuro, quando o servidor avisa).
         // (5.26.1) registrada AQUI e em nenhum outro lugar — ela já esteve anotada com
         // @EventBusSubscriber também, e o NeoForge derrubou o cliente por camada repetida.
-        seguro("infeccao_aviso_fx", () -> InfeccaoAvisoFx.registrar(event));
-        seguro("infeccao2aviso_fx", () -> Infeccao2AvisoFx.registrar(event));
         // (5.17.0) a BARRA que fica sempre na tela e a AXION no canto inferior direito
         seguro("barra_hud_fx", () -> BarraHudFx.registrar(event));
-        AxionHud.registrar(event);
         // (5.51.0) a camada do UMBRELLA saiu junto com o item.
         // (5.12.0) 23 = ENGOLIR (o terremoto levando a pessoa — protótipo do dono)
         seguro("engolir_fx", () -> EngolirFx.registrar(event));

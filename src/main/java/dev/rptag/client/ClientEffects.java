@@ -95,27 +95,17 @@ public final class ClientEffects {
         // (4.5.0) os avisos em VIDEO dividem um so player: um aviso novo (de
         // qualquer estilo) encerra o anterior em vez de deixar o video preso
         MorteAvisoFx.parar();
-        InfernoAvisoFx.parar();
-        GeloAvisoFx.parar();
-        VoidAvisoFx.parar();
         DivinoAvisoFx.parar();
         RealAvisoFx.parar();
-        ExpurgoAvisoFx.parar();
-        CiberpsicoseAvisoFx.parar();
         // (5.7.9) os avisos novos dos protótipos do dono
         // (5.16.4) o ONE FOR ALL (SolAvisoFx) e o ALL FOR ONE saíram a pedido do dono
         MorteOpAvisoFx.parar();
-        MedoOpAvisoFx.parar();
-        EnergiaAvisoFx.parar();
-        ConhecimentoAvisoFx.parar();
         SaidaPlayerFx.parar();
         SombraMorteFx.parar();
         // (5.12.0) a animação de ENGOLIR também é uma só por vez
         EngolirFx.parar();
         // (5.17.0) a FITA (estilo 37) — um aviso por vez, como os outros
         // (5.24.3) as duas INFEcCOES (estilos 38 e 39) entram na mesma regra
-        InfeccaoAvisoFx.parar();
-        Infeccao2AvisoFx.parar();
         // (5.7.9) estilo 20 = MORTEOP: espiral, relógio, crânio e cinzas.
         if (style == 20) {
             String limpoM = text.replaceAll("\u00a7.", "");
@@ -127,12 +117,6 @@ public final class ClientEffects {
         // SANGUE e nao gostou da arte ("sair so sangueop nao gostei dele"). Quem usa
         // estilo 21 num /lorezone cai no aviso classico, sem quebrar nada.
         // (5.8.1) estilo 22 = MEDOOP: a membrana, a lanterna e a silhueta.
-        if (style == 22) {
-            String limpoMedo = text.replaceAll("\u00a7.", "");
-            MedoOpAvisoFx.iniciar(limpoMedo);
-            RPTagMod.LOGGER.info("RP Tag: aviso MEDO OP iniciado");
-            return;
-        }
         // (3.94.0) estilo 10 = DEMONIACO: o FX proprio (Chamado do Abismo:
         // mandibulas, fissuras, pentagrama, olho de fenda) assume. Codigos
         // & sao ignorados.
@@ -140,17 +124,7 @@ public final class ClientEffects {
         // Os tres desenham o proprio texto (titulo + a mensagem digitada), entao aqui
         // so se limpa o codigo de cor e se entrega a mensagem.
         // (5.24.3) estilo 38 = INFECCAO (veias, olho injetado, FORCA x SANIDADE)
-        if (style == 38) {
-            InfeccaoAvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: aviso INFECCAO iniciado (FX proprio)");
-            return;
-        }
         // (5.24.3) estilo 39 = INFECCAO 2 (a variante estilo Minecraft)
-        if (style == 39) {
-            Infeccao2AvisoFx.iniciar(text.replaceAll("\u00a7.", ""));
-            RPTagMod.LOGGER.info("RP Tag: aviso INFECCAO 2 iniciado (FX proprio)");
-            return;
-        }
         // (5.17.0) estilo 37 = FITA CASSETE (a fita que o ADM gravou)
         if (style == 10) {
             String limpoD = text.replaceAll("\\u00a7.", "");
@@ -194,20 +168,8 @@ public final class ClientEffects {
         }
         // (3.96.0) estilo 8 = VOID: o FX proprio (Queda Sem Fundo: buraco
         // negro, tunel infinito, estrelas sugadas) assume.
-        if (style == 8) {
-            String limpo8 = text.replaceAll("\\u00a7.", "");
-            VoidAvisoFx.iniciar("AVISO", limpo8);
-            RPTagMod.LOGGER.info("RP Tag: QUEDA SEM FUNDO iniciada (FX proprio)");
-            return;
-        }
         // (5.5.0) estilo 15 = ENERGIA: o caos da Energia de Ordem Paranormal
         // (núcleo que muda de forma, raios, plasma roxo, glitch, ENTROPIA)
-        if (style == 15) {
-            String limpoE15 = text.replaceAll("\u00a7.", "");
-            EnergiaAvisoFx.iniciar(limpoE15);
-            RPTagMod.LOGGER.info("RP Tag: AVISO ENERGIA iniciado (FX proprio)");
-            return;
-        }
         // (5.7.2) estilo 19 = SOMBRA DA MORTE: escuridão saindo do corpo,
         // tentáculos subindo, cinza e desaparecimento (pedido do dono)
         if (style == 19) {
@@ -235,46 +197,15 @@ public final class ClientEffects {
         // (5.7.0) estilo 16 = CONHECIMENTO: o olho dourado que sabe tudo
         // (anéis de runas girando, olhinhos nas beiradas, sussurros, sanidade
         // caindo) — protótipo do dono
-        if (style == 16) {
-            String limpo16 = text.replaceAll("\u00a7.", "");
-            ConhecimentoAvisoFx.iniciar(limpo16);
-            RPTagMod.LOGGER.info("RP Tag: AVISO CONHECIMENTO iniciado (FX proprio)");
-            return;
-        }
         // (4.9.3) estilo 14 = CIBERPSICOSE: o glitch cyberpunk do prototipo do
         // dono. Dura mais que os outros (o "modo persistente" das bordas faz
         // parte do desenho): 20 s, ou o que vier maior no pacote.
-        if (style == 14) {
-            String limpoC = text.replaceAll("\u00a7.", "");
-            // (5.28.0) TEXTO VAZIO = "PARE AGORA". O servidor manda isso quando o efeito acaba
-            // ou quando o ADM usa /rp admin ciberpsicose parar. Sem isso a tela do glitch podia
-            // ficar presa na cara do jogador pra sempre.
-            if (limpoC.isBlank()) {
-                CiberpsicoseAvisoFx.parar();
-                return;
-            }
-            CiberpsicoseAvisoFx.iniciar(limpoC, Math.max(20f, seconds));
-            RPTagMod.LOGGER.info("RP Tag: ALERTA DE CIBERPSICOSE iniciado (FX proprio)");
-            return;
-        }
         // (4.9.2) estilo 13 = EXPURGO: a TV de emergencia do prototipo do dono
         // (estatica, digitacao, contagem regressiva, sirene, mascaras, TV desliga)
-        if (style == 13) {
-            String limpoE = text.replaceAll("\u00a7.", "");
-            ExpurgoAvisoFx.iniciar(limpoE);
-            RPTagMod.LOGGER.info("RP Tag: HORA DO EXPURGO iniciada (FX proprio)");
-            return;
-        }
         // (5.75.0) PEDIDO 132: o estilo 12 (EGIPICIO) saiu do mod.
         // (3.98.0) estilo 11 = PESADELO2: o modelo ANTIGO "Sono Sem Descanso"
         // (tunel que respira, tentaculos com garras, 16 olhos) — fica ao
         // lado do "Seguido" (estilo 1) como segunda opcao de pesadelo.
-        if (style == 11) {
-            String limpo11 = text.replaceAll("\\u00a7.", "");
-            PesadeloAntigoAvisoFx.iniciar("AVISO", limpo11);
-            RPTagMod.LOGGER.info("RP Tag: SONO SEM DESCANSO (pesadelo2) iniciado (FX proprio)");
-            return;
-        }
         // (3.97.0) estilo 2 = RUNICO: FX "Traducao Arcana" (circulo de
         // invocacao, pilar de luz, chuva runica, texto em lingua encantada)
         if (style == 2) {
@@ -285,20 +216,8 @@ public final class ClientEffects {
         }
         // (3.97.0) estilo 5 = INFERNO: FX "Fornalha" (muralha de fogo,
         // redemoinho, meteoros, brasas, texto de metal derretido)
-        if (style == 5) {
-            String limpo5 = text.replaceAll("\\u00a7.", "");
-            InfernoAvisoFx.iniciar("AVISO", limpo5);
-            RPTagMod.LOGGER.info("RP Tag: FORNALHA iniciada (FX proprio)");
-            return;
-        }
         // (3.97.0) estilo 6 = GELO: FX "Geada Eterna" (tela congelando,
         // trinca de vidro, cristais, floco de neve, texto congelando)
-        if (style == 6) {
-            String limpo6 = text.replaceAll("\\u00a7.", "");
-            GeloAvisoFx.iniciar("AVISO", limpo6);
-            RPTagMod.LOGGER.info("RP Tag: GEADA ETERNA iniciada (FX proprio)");
-            return;
-        }
         // (4.1.0) estilo 4 = MORTE: o FX "Linha Reta" (monitor cardiaco que
         // desacelera ate virar linha reta, cranio em pixel art que se forma
         // do po e vira cinza) assume o desenho. O VEU avermelhado e o AUDIO

@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.78.53
+- OTIMIZAÇÃO: o mod ficou bem menor.
+- Saíram os vídeos dos avisos (gelo, void, inferno, morte) e o motor de vídeo. O aviso de MORTE das vidas canônicas continua, desenhado.
+- Saíram os avisos gelo, void, inferno, pesadelo2, expurgo, ciberpsicose (aviso e efeito), energia, conhecimento, medoop, infecção, infecção2, sculk e libertação, com os sons deles.
+- Saiu a Axion (`/rp admin axion`, `/acordar`, HUD e texturas). A caixa do Bicho, o terremoto e as vidas canônicas continuam.
+- Logo reduzido para 256 px, PNGs recomprimidos sem perda, sons grandes em mono. Texturas sem uso removidas.
+- Tick do servidor sem o laço vazio que sobrou do vampiro/ciberpsicose.
+
 ## 5.78.49
 - HIDDENNAME: `/hiddenname set <jogador> <nome>`, `/hiddenname limpar <jogador>`, `/hiddenname lista` (admin). O nome aparece no lugar do nick na cabeça, no TAB e no chat (ganha da /persona).
 - Comandos aceitam o hiddenname: `/tp`, `/tell`, `/msg`, `/give`... qualquer comando que pede jogador. Como o Minecraft só aceita até 16 letras sem espaço, vale o "apelido de comando" (o nome sem espaços, acentos e símbolos; ex.: "Lyra Vance" → `LyraVance`). O nick original continua funcionando.

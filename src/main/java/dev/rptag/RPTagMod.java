@@ -48,7 +48,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RPTagMod {
 
     public static final String MODID = "rptag";
-    public static final String VERSION = "5.78.49";
+    public static final String VERSION = "5.78.53";
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     /** (3.76.0) SONS proprios — o da vida perdida e o ogg da lore (catbox). */
@@ -58,41 +58,11 @@ public final class RPTagMod {
             SOUNDS.register("canon_death", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(MODID, "canon_death")));
 
-    /** (3.90.0) SOM do aviso INFERNO: riser sombrio sintetizado (boom +
-     *  rumble + crackles de fogo, ~9s). Quando o user reenviar o link do
-     *  audio (o catbox rxavzi.mp3 deu 404), basta trocar o .ogg. */
-    public static final Supplier<SoundEvent> SOM_INFERNO =
-            SOUNDS.register("inferno_aviso", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(MODID, "inferno_aviso")));
 
     // (5.78.10) PEDIDO 132: a trilha do aviso EGIPCIO saiu junto com o aviso.
 
-    /** (4.9.5) SOM do aviso CIBERPSICOSE: o áudio que o dono mandou (catbox
-     *  mkqz2x.mp3, 4,05 s), convertido pra .ogg/Vorbis em arte/previa_mascara3d.py.
-     *  Toca UMA vez no começo do aviso; o vidro quebrando continua por cima. */
-    public static final Supplier<SoundEvent> SOM_CIBERPSICOSE =
-            SOUNDS.register("ciberpsicose_aviso", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(MODID, "ciberpsicose_aviso")));
 
-    /**
-     * (5.26.0) SOM do aviso INFECÇÃO (estilo 38) — pedido do dono: <i>"o avisar Infecçao merece um
-     * som mais irado, algo que dê para mostrar o que se está passando na animação"</i>.
-     *
-     * <p>Sintetizado em {@code arte/audio_infeccao.py} (10 s, casa com a linha do tempo do FX):
-     * coração batendo e acelerando, as veias crescendo, o olho abrindo (agudo que sobe), os
-     * sussurros da promessa, o surto e o <b>apagão</b>.
-     */
-    public static final Supplier<SoundEvent> SOM_INFECCAO =
-            SOUNDS.register("infeccao_aviso", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(MODID, "infeccao_aviso")));
 
-    /**
-     * (5.26.0) SOM do aviso INFECÇÃO 2 (estilo 39) — a variante "de Minecraft": o Warden farejando,
-     * slime espremendo, esporos estourando, o mesmo coração e o baque final de blocos.
-     */
-    public static final Supplier<SoundEvent> SOM_INFECCAO2 =
-            SOUNDS.register("infeccao2_aviso", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(MODID, "infeccao2_aviso")));
 
     // ======================= 5.4.0 — EVENTO NEPTUNE (terremoto/vazio/deus) =======================
     /** COLAPSO: a terra rachando (áudio do dono, 14,7 s) — toca quando o
@@ -116,11 +86,6 @@ public final class RPTagMod {
     public static final Supplier<SoundEvent> SOM_CAIXA =
             SOUNDS.register("caixa_musica", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(MODID, "caixa_musica")));
-    /** (5.7.2) SOM do aviso CONHECIMENTO: sino de templo, drone grave, sussurros
-     *  invertidos e campainhas (sintetizado em arte/audio_570.py, 11,5 s). */
-    public static final Supplier<SoundEvent> SOM_CONHECIMENTO =
-            SOUNDS.register("conhecimento_aviso", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(MODID, "conhecimento_aviso")));
     /** O SUSTO: berro estrondoso (sintetizado, 2,6 s). */
     public static final Supplier<SoundEvent> SOM_BICHO_GRITO =
             SOUNDS.register("bicho_grito", () -> SoundEvent.createVariableRangeEvent(

@@ -56,7 +56,7 @@ public final class MorteAvisoFx {
     private static String sub = "";
     private static int evIdx, apitoIdx;
     private static boolean sino1, sino2;
-    /** (4.2.0) true = o fundo vem do VIDEO do Blender (VideoFx); false = procedural. */
+    /** (4.2.0) true = o fundo vem do VIDEO do Blender (saiu na 5.78.53); false = procedural. */
     private static boolean video;
 
     private MorteAvisoFx() {}
@@ -72,13 +72,12 @@ public final class MorteAvisoFx {
         evIdx = 0; apitoIdx = 0; sino1 = sino2 = false;
         // (4.2.0) tenta o VIDEO renderizado no Blender; sem video -> procedural
         FxComando.garantirConfig();
-        video = FxVideoPolitica.permitir(FxConfig.video(), reduzido) && VideoFx.abrir("morte");
+        video = false;   // (5.78.53) os vídeos saíram do mod (o dono preferiu o FX desenhado)
         RPTagMod.LOGGER.info("RP Tag: LINHA RETA em {}", video ? "VIDEO" : "procedural");
     }
 
     /** (4.5.0) Encerra o aviso na hora (um aviso novo substitui este). */
     public static void parar() {
-        if (video) VideoFx.fechar();
         video = false;
         inicio = -1;
     }
@@ -102,7 +101,6 @@ public final class MorteAvisoFx {
         float t = (System.nanoTime() - inicio) / 1e9f;
         if (t >= DUR) {
             inicio = -1;
-            if (video) VideoFx.fechar();
             video = false;
             return;
         }
@@ -126,23 +124,6 @@ public final class MorteAvisoFx {
 
         // 1) esfria (cinza) — fica no codigo (o video nao enxerga o jogo por tras)
         b.rect(0, 0, w, h, col(0x464650, 0.22f * ss(1f, 3.5f, t) * env));
-        if (video) {
-            // (4.2.0) fundo = VIDEO (ECG, cranio, tunel, borda, cinzas) entre o cinza e o texto
-            b.flush();
-            VideoEstado ve = VideoFx.desenhar(g, t);
-            if (ve == VideoEstado.CARREGANDO) {
-                inicio = System.nanoTime(); // relogio parado ate ter quadros
-                com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
-                return;
-            }
-            if (ve == VideoEstado.FALHOU) {
-                // segue procedural NESTE MESMO t (nao reinicia o aviso)
-                video = false;
-                RPTagMod.LOGGER.warn("RP Tag: video do aviso falhou — seguindo procedural");
-            }
-            preparar(g);
-            b = new Buf(g.pose().last().pose());
-        }
         sons(t);
         if (!video) {
         float tunel = 0.30f + 0.18f * ss(1.5f, 4f, t) * (1 - ss(DUR - 1.4f, DUR - 0.2f, t));

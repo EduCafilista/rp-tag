@@ -56,26 +56,6 @@ public final class ServerEvents {
                 RPTagMod.LOGGER.warn("RP Tag: tick das casas falhou", t);
             }
         }
-        // (5.25.0) VAMPIRO: uma vez por segundo o sol decide se queima ou não.
-        // Só faz trabalho pra quem é vampiro (quem não é sai na primeira linha).
-        if (event.getServer().getTickCount() % 20 == 0) {
-            for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) {
-                // (5.27.0) try/catch POR JOGADOR: um problema num participante não pode
-                // desligar o tick dos outros (era isso que fazia "às vezes não acontece nada").
-                try {
-                    // (5.78.37) o vampiro saiu do mod
-                } catch (Throwable t) {
-                    RPTagMod.LOGGER.warn("RP Tag: tick do vampiro falhou para " + p.getName().getString(), t);
-                }
-                try {
-                    // (5.26.0) CIBERPSICOSE: de ~1 em ~2 segundos a mão dele ataca sozinha quem
-                    // estiver perto (jogador primeiro). Sai na primeira linha pra quem não tem o efeito.
-                    CiberpsicoseSistema.tick(p);
-                } catch (Throwable t) {
-                    RPTagMod.LOGGER.warn("RP Tag: tick da ciberpsicose falhou para " + p.getName().getString(), t);
-                }
-            }
-        }
     }
 
     // ---- (5.12.0) REINO DO VAZIO: cliques nos pedestais e no portal ----
@@ -333,7 +313,6 @@ public final class ServerEvents {
         // (5.17.0) a BARRA do HUD e a AXION para quem acabou de entrar
         try {
             RPCommands.enviarBarra(joined, data);
-            RPCommands.enviarAxion(joined, data);
         } catch (Throwable t) {
             RPTagMod.LOGGER.warn("RP Tag: barra/axion no login falhou", t);
         }

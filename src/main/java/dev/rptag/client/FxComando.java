@@ -31,9 +31,7 @@ public final class FxComando {
     }
 
     static String status() {
-        return "RP Tag FX: video " + (FxConfig.video() ? "LIGADO" : "DESLIGADO")
-                + " — " + VideoFx.contarVideos() + " aviso(s) com video"
-                + " · qualidade " + FxQualidade.nome(FxQualidade.preferida())
+        return "RP Tag FX: qualidade " + FxQualidade.nome(FxQualidade.preferida())
                 + " (usando " + FxQualidade.nome(FxQualidade.efetiva()) + ")";
     }
 
@@ -42,18 +40,6 @@ public final class FxComando {
         event.getDispatcher().register(Commands.literal("rpfx")
                 .then(Commands.literal("status").executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal(status()), false);
-                    return 1;
-                }))
-                .then(Commands.literal("on").executes(ctx -> {
-                    FxConfig.definirVideo(true);
-                    logarAviso();
-                    ctx.getSource().sendSuccess(() -> Component.literal("RP Tag FX: avisos em VIDEO ligados."), false);
-                    return 1;
-                }))
-                .then(Commands.literal("off").executes(ctx -> {
-                    FxConfig.definirVideo(false);
-                    logarAviso();
-                    ctx.getSource().sendSuccess(() -> Component.literal("RP Tag FX: video desligado (FX procedural)."), false);
                     return 1;
                 }))
                 // (5.77.0 / 5.78.16) OTIMIZACAO: peso dos efeitos (auto|alto|medio|baixo|minimo|desligado)
@@ -102,15 +88,9 @@ public final class FxComando {
             case "runico" -> 2;
             case "real" -> 3;
             case "morte" -> 4;
-            case "inferno" -> 5;
-            case "gelo" -> 6;
             case "divino" -> 7;
-            case "void" -> 8;
             case "sangue" -> 9;
             case "demoniaco" -> 10;
-            case "pesadelo2" -> 11;
-            case "expurgo" -> 13;
-            case "ciberpsicose", "cyberpsicose", "ciber" -> 14;
             case "louco" -> 25;
             case "marinheiro", "enforcado" -> 26;
             case "espectador", "justica" -> 27;
@@ -123,7 +103,6 @@ public final class FxComando {
             case "torre" -> 34;
             case "estrela" -> 35;
             case "tolo", "foulo" -> 36;
-            case "energia" -> 15;
             default -> 0;
         };
     }

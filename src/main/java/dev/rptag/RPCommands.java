@@ -350,46 +350,6 @@ public final class RPCommands {
                 .withStyle(ChatFormatting.DARK_PURPLE), false); // (3.47.0) SO O ADMIN ve (era broadcast!)
     }
 
-    // ================================================== (5.25.0) CIBERPSICOSE
-    /**
-     * Liga a CIBERPSICOSE nos alvos: efeito de verdade ({@code rptag:ciberpsicose}) por N
-     * segundos + o estouro de faíscas elétricas no corpo + o som do glitch. O CLIENTE vê o
-     * efeito e liga a tela quebrada — então o efeito sobrevive a relog e também funciona por
-     * {@code /effect give <jogador> rptag:ciberpsicose 30}.
-     */
-    private static int ciberAplicar(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            java.util.Collection<ServerPlayer> alvos, int seg) {
-        for (ServerPlayer alvo : alvos) {
-            alvo.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                    RPEffects.CIBERPSICOSE, seg * 20, 0, false, false, true));
-            particulasCiberpsicose(alvo);
-            alvo.level().playSound(null, alvo.blockPosition(), RPTagMod.SOM_CIBERPSICOSE.get(),
-                    net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 1.0F);
-        }
-        final int n = alvos.size();
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "\u00a7b\u26a1 CIBERPSICOSE em " + n + " jogador(es) por " + seg + "s")
-                .withStyle(ChatFormatting.AQUA), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    /** Tira a ciberpsicose: o efeito sai e a tela do cliente se remonta sozinha. */
-    private static int ciberParar(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            java.util.Collection<ServerPlayer> alvos) {
-        for (ServerPlayer alvo : alvos) {
-            alvo.removeEffect(RPEffects.CIBERPSICOSE);
-            CiberpsicoseSistema.esquecer(alvo.getUUID());
-            // (5.28.0) AVISA O CLIENTE: texto vazio no estilo 14 = "fecha a tela AGORA".
-            // Era isso que faltava pra tela não ficar presa na cara do jogador.
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(alvo,
-                    new ScreenTextPayload("", 1, 14));
-        }
-        final int n = alvos.size();
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "\u00a7bCIBERPSICOSE desligada em " + n + " jogador(es)").withStyle(ChatFormatting.AQUA), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
     /** (3.64.0) Mostra o texto GRANDE na tela dos alvos. ESTILOS:
      * 0 classico (caixa de fala, cores &), 1 pesadelo (veu preto + sangue),
      * 2 runico (veu arcano + runas), 3 real (azul-noite + ouro),
@@ -417,15 +377,9 @@ public final class RPCommands {
             case "runico" -> 2;
             case "real" -> 3;
             case "morte" -> 4;
-            case "inferno" -> 5;
-            case "gelo" -> 6;
             case "divino" -> 7;
-            case "void" -> 8;
             case "sangue" -> 9;
             case "demoniaco" -> 10;
-            case "pesadelo2" -> 11;   // (3.98.0) Sono Sem Descanso (antigo)
-            case "expurgo" -> 13;   // (4.9.2) Hora do Expurgo (TV de emergencia)
-            case "ciberpsicose", "ciber" -> 14;   // (4.9.3) Alerta de Ciberpsicose (glitch)
             case "louco" -> 25;   // (5.14.0) O Louco (nevoa cinzenta, sigilo, relogio)
             case "marinheiro", "enforcado" -> 26;   // (5.14.0) O Marinheiro / Enforcado (tempestade, mar, leme)
             case "espectador", "justica" -> 27;   // (5.14.0) O Espectador / Justica (sonho, balanca, olhos)
@@ -443,12 +397,7 @@ public final class RPCommands {
             // (5.24.3) INFECCAO: o dono mandou DOIS protótipos e disse que os dois valem.
             // O estilo 38 é o cinematográfico (InfectionWarning); o 39 é o "estilo Minecraft"
             // (InfeccaoAviso). Os DOIS moram no /rp admin avisar — nunca no avisar2 (pedido 75).
-            case "infeccao", "infecçao", "infecção", "infection" -> 38;
-            case "infeccao2", "infecção2", "infecçao2", "infeccao_mc" -> 39;
-            case "energia" -> 15;   // (5.5.0) ENERGIA — anomalia de entropia
-            case "conhecimento" -> 16;   // (5.7.0) CONHECIMENTO — o olho que sabe
             case "morteop" -> 20;     // (5.7.9) protótipo AvisoMorte: relógio + crânio
-            case "medoop" -> 22;       // (5.8.1) protótipo AvisoMedo: membrana + lanterna
             default -> 0;
         };
         // (5.20.0) "AVISAR AXION:" — o dono: 'SE O ADM "rp admin avisar AXION: " tem que ficar
@@ -833,9 +782,7 @@ public final class RPCommands {
                     + "/rp canon [on|off] \u00a77\u2014 coloca todos em RP ON na hora\u00a7c\n"
                     + "/rp admin medo <jogador> [1-30s] \u00a77\u2014 tela ESCONDE + treme de medo\u00a7c\n"
                     // (5.25.0) a ciberpsicose como EFEITO e o vampiro (atributo + amuleto)
-                    + "/rp admin ciberpsicose <jogadores> [1-600s] \u00a77\u2014 EFEITO rptag:ciberpsicose: a tela quebra do come\u00e7o ao fim\u00a7c\n"
-                    + "/rp admin ciberpsicose parar <jogadores> \u00a77\u2014 tira a ciberpsicose\u00a7c\n"
-                    + "/rp admin avisar <jogadores> [estilo] <texto> \u00a77\u2014 texto na tela; estilos: classico, pesadelo, pesadelo2, runico, real, morte, inferno, gelo, divino, void, sangue, demoniaco, expurgo, ciberpsicose, energia, conhecimento (alvos: nomes ou @a), morteop, medoop, infeccao, infeccao2, sol, sculk, libertacao\u00a7c\n"
+                    + "/rp admin avisar <jogadores> [estilo] <texto> \u00a77\u2014 texto na tela; estilos: classico, pesadelo, runico, real, morte, divino, sangue, demoniaco, morteop, sol (alvos: nomes ou @a)\u00a7c\n"
                 + "/rp admin avisozona <id> <texto> \u00a77\u2014 avisa TODO DENTRO da lorezone\u00a7c\n"
                     + "/rp admin chatlocal on|off \u00a77\u2014 chat normal por proximidade\u00a7c\n"
                     + "/rp admin balao <jogador> on|off \u00a77\u2014 libera/bloqueia o balao\u00a7c\n"
@@ -976,26 +923,6 @@ public final class RPCommands {
                                             medar(ctx, alvo, seg);
                                             return Command.SINGLE_SUCCESS;
                                         }))))
-                // ============================================ (5.25.0) CIBERPSICOSE
-                // Pedido do dono: "Igual ao efeito medo, preciso criar um efeito para a
-                // ciberpsicose, que assim como eu coloco medo nos personagens, eles vao sofrer
-                // ciberpsicose, quero efeito mesmo".
-                //   /rp admin ciberpsicose <jogadores> [segundos]   (padrao 30 s)
-                //   /rp admin ciberpsicose parar <jogadores>
-                // Nada de "aviso": e EFEITO (rptag:ciberpsicose) — a tela quebrada fica ligada
-                // do comeco ao fim, com icone no HUD, igual o medo.
-                .then(Commands.literal("ciberpsicose")
-                        .then(Commands.literal("parar")
-                                .then(Commands.argument("jogadores", net.minecraft.commands.arguments.EntityArgument.players())
-                                        .executes(ctx -> ciberParar(ctx,
-                                                net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores")))))
-                        .then(Commands.argument("jogadores", net.minecraft.commands.arguments.EntityArgument.players())
-                                .executes(ctx -> ciberAplicar(ctx,
-                                        net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores"), 30))
-                                .then(Commands.argument("segundos", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 600))
-                                        .executes(ctx -> ciberAplicar(ctx,
-                                                net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores"),
-                                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "segundos"))))))
                 // (4.5.0) /rp admin afk tempo <segundos> | status
                 .then(Commands.literal("afk")
                         .then(Commands.literal("status").executes(ctx -> {
@@ -1072,14 +999,6 @@ public final class RPCommands {
                                                     avisar(ctx, alvos, "pesadelo", texto);
                                                     return Command.SINGLE_SUCCESS;
                                                 })))
-                                .then(Commands.literal("pesadelo2")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "pesadelo2", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
                                 .then(Commands.literal("morte")
                                         .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                                 .executes(ctx -> {
@@ -1088,36 +1007,12 @@ public final class RPCommands {
                                                     avisar(ctx, alvos, "morte", texto);
                                                     return Command.SINGLE_SUCCESS;
                                                 })))
-                                .then(Commands.literal("inferno")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "inferno", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
-                                .then(Commands.literal("gelo")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "gelo", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
                                 .then(Commands.literal("divino")
                                         .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                                 .executes(ctx -> {
                                                     var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
                                                     String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
                                                     avisar(ctx, alvos, "divino", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
-                                .then(Commands.literal("void")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "void", texto);
                                                     return Command.SINGLE_SUCCESS;
                                                 })))
                                 .then(Commands.literal("sangue")
@@ -1152,40 +1047,8 @@ public final class RPCommands {
                                                     avisar(ctx, alvos, "real", texto);
                                                     return Command.SINGLE_SUCCESS;
                                                 })))
-                                .then(Commands.literal("expurgo")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "expurgo", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
                                 // (4.9.3) CIBERPSICOSE: o glitch cyberpunk (20 s, fica nas bordas)
-                                .then(Commands.literal("ciberpsicose")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "ciberpsicose", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
-                                .then(Commands.literal("energia")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "energia", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
                                 // (5.7.0) CONHECIMENTO: o olho dourado que sabe tudo
-                                .then(Commands.literal("conhecimento")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "conhecimento", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
                                 // (5.7.0) ALLFORONE: as vozes na sua cabeça têm forma
                                 // (5.7.9) ONEFALLALL: o protótipo do sol dourado
                                 // (5.7.9) MORTEOP: espiral, relógio, crânio e cinzas
@@ -1200,33 +1063,9 @@ public final class RPCommands {
                                 // (5.24.4) o SANGUEOP saiu do mod (o dono achou repetido com o SANGUE
                                 // e nao gostou da arte): o /rp admin avisar nao oferece mais esse estilo.
                                 // (5.8.1) MEDOOP: a membrana rachando no escuro
-                                .then(Commands.literal("medoop")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "medoop", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
                                 // (5.24.3) INFECCAO: veias, olho injetado, FORCA x SANIDADE (pedido 77).
                                 // É do AVISAR — o dono foi claro: "no avisar nao no avisar2".
-                                .then(Commands.literal("infeccao")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "infeccao", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
                                 // (5.24.3) INFECCAO 2: a variante estilo Minecraft (o 2o protótipo do dono)
-                                .then(Commands.literal("infeccao2")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisar(ctx, alvos, "infeccao2", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
                                 // (5.78.23) SOL: o sol nasce e o Oozaru o devora (animação do Oitavo Selo)
                                 .then(Commands.literal("sol")
                                         .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
@@ -1237,23 +1076,8 @@ public final class RPCommands {
                                                     return Command.SINGLE_SUCCESS;
                                                 })))
                                 // (5.78.23) SCULK: tentáculos de sculk seguram a mensagem
-                                .then(Commands.literal("sculk")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisarAnimado(ctx, alvos, dev.rptag.sol.AnnouncePayload.SCULK, "sculk", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))
                                 // (5.78.23) LIBERTAÇÃO: inundação dourada, correntes rompem (a mesma do Oitavo Selo)
-                                .then(Commands.literal("libertacao")
-                                        .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                                .executes(ctx -> {
-                                                    var alvos = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "jogadores");
-                                                    String texto = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "texto");
-                                                    avisarAnimado(ctx, alvos, dev.rptag.sol.AnnouncePayload.LIBERTACAO, "libertacao", texto);
-                                                    return Command.SINGLE_SUCCESS;
-                                                })))))
+                                ))
                 .then(Commands.literal("avisozona")
                         .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .then(Commands.argument("texto", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
@@ -1325,63 +1149,6 @@ public final class RPCommands {
                                                     return barraValor(ctx, EntityArgument.getPlayers(ctx, "jogadores"),
                                                             com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "valor"));
                                                 })))))
-                // ============ (5.18.0) AXION: DOIS jeitos de COLOCAR e UM de TIRAR =========
-                // Ela NUNCA aparece sozinha (nem quando o jogador entra pela primeira vez).
-                //   acordar -> COLOCA ela na tela, ACORDADA
-                //   dormir  -> COLOCA ela na tela, DORMINDO
-                //   tirar   -> TIRA ela da tela (volta a ficar escondida)
-                // (5.42.0) O dono: "no comando acordar, tenha a opção de selecionar o acordar
-                // eduujgaa por exemplo, para saber em qual player vai acordar, senão vai
-                // aparecer na tela de todo mundo". Então acordar/dormir/tirar aceitam
-                // OPCIONALMENTE de quem são: sem o nome, é pra todo mundo (como era); com o
-                // nome, a Axion aparece SÓ na tela daquele jogador.
-                .then(Commands.literal("axion")
-                        .then(Commands.literal("acordar")
-                                .executes(ctx -> axionEstado(ctx, AxionPayload.ACORDADA))
-                                .then(Commands.argument("jogadores", EntityArgument.players())
-                                        .executes(ctx -> axionSoPara(ctx, AxionPayload.ACORDADA))))
-                        .then(Commands.literal("dormir")
-                                .executes(ctx -> axionEstado(ctx, AxionPayload.DORMINDO))
-                                .then(Commands.argument("jogadores", EntityArgument.players())
-                                        .executes(ctx -> axionSoPara(ctx, AxionPayload.DORMINDO))))
-                        .then(Commands.literal("tirar")
-                                .executes(ctx -> axionEstado(ctx, AxionPayload.ESCONDIDA))
-                                .then(Commands.argument("jogadores", EntityArgument.players())
-                                        .executes(ctx -> axionSoPara(ctx, AxionPayload.ESCONDIDA))))
-                        // (5.24.0) de quem é a Axion (o balão dela só aparece pra essa pessoa)
-                        .then(Commands.literal("dono")
-                                .then(Commands.argument("jogador", EntityArgument.player())
-                                        .executes(ctx -> axionDono(ctx, EntityArgument.getPlayer(ctx, "jogador"))))
-                                .then(Commands.literal("nenhum").executes(ctx -> {
-                                    var srv = ctx.getSource().getServer();
-                                    RPWorldData d = RPWorldData.get(srv);
-                                    d.setAxionDono(null, null);
-                                    for (ServerPlayer alvo : srv.getPlayerList().getPlayers()) {
-                                        enviarAxion(alvo, d);
-                                    }
-                                    return axionDono(ctx, null);
-                                }))
-                                .executes(ctx -> axionDono(ctx, null)))
-                        // (5.20.0) /rp admin axion falar <texto> — BALÃO DE FALA:
-                        // vermelho escuro com letras pretas, saindo dela na tela de todos.
-                        .then(Commands.literal("falar")
-                                .then(Commands.argument("texto",
-                                                com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                                        .executes(ctx -> axionFalar(ctx,
-                                                com.mojang.brigadier.arguments.StringArgumentType.getString(
-                                                        ctx, "texto")))))
-                        .executes(ctx -> {
-                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                    "\u00a7e/rp admin axion acordar\u00a77 \u2014 POE ela na tela, acordada\n"
-                                    + "\u00a7e/rp admin axion dormir\u00a77 \u2014 POE ela na tela, dormindo\n"
-                                    + "\u00a7e/rp admin axion tirar\u00a77 \u2014 TIRA ela da tela\n"
-                                    + "\u00a7e/rp admin axion dono <jogador>\u00a77 \u2014 de quem ela é "
-                                    + "(o balão dela só aparece pra essa pessoa)\n"
-                                    + "\u00a7e/rp admin axion falar <texto>\u00a77 \u2014 ela diz isso "
-                                    + "num balão vermelho de letras pretas, só na tela do dono")
-                                    .withStyle(ChatFormatting.YELLOW), false);
-                            return Command.SINGLE_SUCCESS;
-                        }))
                 // (5.10.1) /rp admin titlevanilla on|off — o /title é comando VANILLA
                 // (não é do mod). Padrão: sem ele, só o /titulo do RP Tag.
                 // (5.18.0) o /rp admin titlevanilla SAIU (o dono: "tira o title vanila nao
@@ -1951,182 +1718,6 @@ public final class RPCommands {
         final String m = msg;
         ctx.getSource().sendSuccess(() -> Component.literal(m), false);
         return Command.SINGLE_SUCCESS;
-    }
-
-    /**
-     * (5.20.0) A AXION FALA — manda o balão pra todo mundo.
-     *
-     * <p>O dono: <i>"sera que teria alguma forma de ter um balao de fala vermelinho com letras
-     * petras, que saia da axion? ... seria legal para o adm falar comigo"</i>. O balão é
-     * desenhado colado nela, no canto da tela, e some sozinho (8 s).
-     */
-    private static int axionFalar(
-            com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            String texto) {
-        if (texto == null || texto.isBlank()) {
-            ctx.getSource().sendFailure(Component.literal("\u00a7cEscreva o que ela vai falar."));
-            return 0;
-        }
-        // tira os códigos § que o ADM talvez digite: o balão é sempre vermelho com letra preta
-        String limpo = texto.replaceAll("\u00a7[0-9a-fk-orA-FK-OR]", "").trim();
-        var server = ctx.getSource().getServer();
-        RPWorldData d = RPWorldData.get(server);
-
-        // (5.24.0) ELA FALA SÓ NA TELA DE QUEM TEM ELA.
-        // O dono: "a axion nao fala no botao de tela de todos, e apenas na tela do personagem
-        // tal que tem a axion". Então o balão vai para o DONO dela (definido com
-        // /rp admin axion dono <jogador>) e para mais ninguém. Sem dono escolhido, a fala cai
-        // na tela de quem mandou o comando (e o console é avisado de como escolher o dono).
-        ServerPlayer destinatario = null;
-        if (d.axionDono() != null) {
-            destinatario = server.getPlayerList().getPlayer(d.axionDono());
-            if (destinatario == null) {
-                ctx.getSource().sendFailure(Component.literal(
-                        "\u00a7cA Axion é de \u00a7f" + d.axionDonoNome()
-                                + "\u00a7c, mas ele está offline agora \u2014 o balão espera ele voltar."));
-                return 0;
-            }
-        } else {
-            destinatario = ctx.getSource().getPlayer();     // quem mandou (se for jogador)
-            if (destinatario == null) {
-                ctx.getSource().sendFailure(Component.literal(
-                        "\u00a7cA Axion não tem dono. Escolha primeiro: \u00a7f/rp admin axion dono <jogador>"));
-                return 0;
-            }
-        }
-        // ela precisa estar na tela pra falar
-        if (d.axionEstado() == AxionPayload.ESCONDIDA) {
-            d.setAxionEstado(AxionPayload.ACORDADA);
-            for (ServerPlayer alvo : server.getPlayerList().getPlayers()) {
-                enviarAxion(alvo, d);
-            }
-        }
-        final ServerPlayer quem = destinatario;
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(quem,
-                new AxionFalaPayload(limpo, 8));
-        // (5.42.0) O SOM. O dono: "tira esse som da axion ao falar, coloca algo tecnologia e
-        // curto". Antes era o SOM_VAZIO (grave, longo, arrastado). Agora são dois bips de
-        // chiptune (NOTE_BLOCK_BIT) colados — um "bip-bop" de terminal, que dura ~0,2 s.
-        quem.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(),
-                net.minecraft.sounds.SoundSource.NEUTRAL, 0.42F, 1.45F);
-        quem.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(),
-                net.minecraft.sounds.SoundSource.NEUTRAL, 0.34F, 2.05F);
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "\u00a7aAxion fala: \u00a74\u00a7l\"" + limpo + "\"\u00a7r \u00a77(balão só na tela de \u00a7f"
-                        + quem.getName().getString() + "\u00a77)")
-                .withStyle(ChatFormatting.GREEN), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    /**
-     * (5.24.0) /rp admin axion dono [jogador] — QUEM TEM A AXION.
-     *
-     * <p>Com um jogador: ela passa a morar na tela dele (e a falar só ali). Sem argumento:
-     * mostra quem é o dono atual. Com {@code nenhum}: solta (volta a ser a Axion do servidor).
-     */
-    private static int axionDono(
-            com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            ServerPlayer novo) {
-        var server = ctx.getSource().getServer();
-        RPWorldData d = RPWorldData.get(server);
-        if (novo != null) {
-            d.setAxionDono(novo.getUUID(), novo.getName().getString());
-            for (ServerPlayer alvo : server.getPlayerList().getPlayers()) {
-                enviarAxion(alvo, d);         // ela agora aparece só pra ele
-            }
-        }
-        java.util.UUID id = d.axionDono();
-        String nome = "\u00a78ninguém (ela é do servidor inteiro)";
-        if (id != null) {
-            ServerPlayer p = server.getPlayerList().getPlayer(id);
-            String n = p != null ? p.getName().getString() : d.axionDonoNome();
-            if (n == null || n.isBlank()) {
-                n = id.toString().substring(0, 8);
-            }
-            nome = "\u00a7f" + n;
-        }
-        final String quem = nome;
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "\u00a7aA Axion é de: " + quem + "\u00a78 — o balão dela só aparece na tela dessa pessoa.")
-                .withStyle(ChatFormatting.GREEN), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
-
-    private static int axionEstado(
-            com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            int estado) {
-        var d = RPWorldData.get(ctx.getSource().getServer());
-        d.setAxionEstado(estado);
-        for (ServerPlayer alvo : ctx.getSource().getServer().getPlayerList().getPlayers()) {
-            enviarAxion(alvo, d);
-        }
-        String nome = estado == AxionPayload.ACORDADA ? "\u00a7cna TELA \u00a77(acordada)"
-                : estado == AxionPayload.DORMINDO ? "\u00a77na TELA (dormindo)"
-                : "\u00a78fora da tela \u00a77(escondida)";
-        ctx.getSource().sendSuccess(() -> Component.literal("\u00a7aAxion: " + nome)
-                .withStyle(ChatFormatting.GREEN), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    /** (5.42.0) quem recebeu a Axion por NOME (a tela é só desses, não do servidor todo). */
-    private static final java.util.Set<java.util.UUID> AXION_SO_PARA =
-            java.util.concurrent.ConcurrentHashMap.newKeySet();
-
-    /** (5.42.0) marca que a Axion daquele jogador é "só dele" (usado pelo /acordar). */
-    public static void marcarAxionSoPara(ServerPlayer p) {
-        if (p != null) {
-            AXION_SO_PARA.add(p.getUUID());
-        }
-    }
-
-    /**
-     * (5.42.0) {@code /rp admin axion acordar <jogadores>} — a Axion aparece <b>só</b> na tela
-     * de quem foi escolhido.
-     *
-     * <p>Sem escolher ninguém o estado é do mundo inteiro (era assim e continua assim); com o
-     * nome, o pacote vai <b>direto</b> pra aquela pessoa e a lista fica guardada, pra ninguém
-     * mais receber a Axion por tabela numa reconexão ou troca de dimensão.
-     */
-    private static int axionSoPara(
-            com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
-            int estado) {
-        java.util.Collection<ServerPlayer> alvos;
-        try {
-            alvos = EntityArgument.getPlayers(ctx, "jogadores");
-        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-            ctx.getSource().sendFailure(Component.literal("\u00a7cJogador n\u00e3o encontrado."));
-            return 0;
-        }
-        var d = RPWorldData.get(ctx.getSource().getServer());
-        for (ServerPlayer alvo : alvos) {
-            AXION_SO_PARA.add(alvo.getUUID());
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(alvo,
-                    new AxionPayload(estado, d.axionEscala(), 0.995F, 0.995F));
-        }
-        String nome = estado == AxionPayload.ACORDADA ? "\u00a7cACORDADA \u00a77(na tela)"
-                : estado == AxionPayload.DORMINDO ? "\u00a77DORMINDO (na tela)"
-                : "\u00a78fora da tela";
-        String quem = String.join(", ", alvos.stream().map(p -> p.getName().getString()).toList());
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                        "\u00a7aAxion " + nome + " \u00a77s\u00f3 para \u00a7f" + quem)
-                .withStyle(ChatFormatting.GREEN), true);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    /** (5.17.0) manda o estado da Axion pra um jogador. */
-    public static void enviarAxion(ServerPlayer alvo, RPWorldData d) {
-        // (5.42.0) quem recebeu a Axion por NOME não é atropelado pelo estado global
-        if (AXION_SO_PARA.contains(alvo.getUUID())) {
-            return;
-        }
-        // (5.24.0) ela mora com UMA pessoa: quem não é o dono recebe "escondida".
-        int estado = d.axionEstado();
-        if (d.axionDono() != null && !d.axionDono().equals(alvo.getUUID())) {
-            estado = AxionPayload.ESCONDIDA;
-        }
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(alvo,
-                new AxionPayload(estado, d.axionEscala(), 0.995F, 0.995F));
     }
 
     /** (5.78.11) Define RP ON ou OFF para um ou mais jogadores selecionados pelo admin. */
