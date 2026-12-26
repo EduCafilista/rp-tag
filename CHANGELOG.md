@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.78.57
+- O número da versão dentro do mod (lista de mods e /rp) volta a bater com o jar.
+
+## 5.78.55 / 5.78.56
+- Brasão da Velmore no céu com a Mariposa, em alta qualidade.
+
 ## 5.78.54
 - O Fragmento de Fluxo (`rptag:fluxo_shard`) voltou, com a receita (fragmento de ametista + corante vermelho). O bloco continua fora.
 
